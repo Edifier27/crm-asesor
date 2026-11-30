@@ -140,6 +140,14 @@ export default function Venta({ conversacionId, contacto, etapas, onCambio, dniL
       <div className="bloque venta ganada">
         <span className="bloque-titulo">✅ Venta {venta.tipo === 'desregulado' ? 'desregulada' : 'directa'}</span>
         <span className="selector-detalle">{venta.plan ?? ''}{venta.monto ? ` · ${pesos(venta.monto)}` : ''} · {fechaCorta(venta.fecha)}{venta.pagado_at ? ` · pagó ${fechaCorta(venta.pagado_at)}` : ''}</span>
+        {venta.impactada_at && (
+          <span className="selector-detalle alta-impactada">
+            Alta impactada {fechaCorta(venta.impactada_at)}
+            {venta.vigencia ? ` · vigencia ${fechaCorta(venta.vigencia)}` : ''}
+            {venta.asociado ? <> · <b>Asociado N° {venta.asociado}</b>{' '}
+              <button type="button" className="boton-link-texto" onClick={() => navigator.clipboard?.writeText(String(venta.asociado)).catch(() => {})}>Copiar</button></> : ' · sin N° de asociado en el mail'}
+          </span>
+        )}
       </div>
     ) : null;
   }
