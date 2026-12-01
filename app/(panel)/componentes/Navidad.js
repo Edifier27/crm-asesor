@@ -14,7 +14,7 @@ export function useNavidad() {
   return useSyncExternalStore(suscribir, () => estadoNavidad(), () => 'fuera');
 }
 
-const LUCES = 24;
+const LUCES = 28;
 
 // Guirnalda de luces arriba de todo, transparente y sin clics (ninguna pantalla tiene texto en esos 12 px). Prende también
 // data-navidad en el .app, que usan los gorritos del CSS. Con "reducir movimiento" no titila.
@@ -29,7 +29,7 @@ export default function Navidad() {
   if (estado !== 'si') return null;
   return (
     <div className="luces-navidad" aria-hidden="true">
-      {Array.from({ length: LUCES }, (_, i) => <i key={i} />)}
+      {Array.from({ length: LUCES }, (_, i) => <i key={i}><b /></i>)}
     </div>
   );
 }
