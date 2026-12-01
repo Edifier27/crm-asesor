@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SaludoFiestas } from '../componentes/Navidad';
 import { colorAvatar, iniciales, nombreVisible } from '@/lib/formato';
 import { pesos } from '@/lib/cotizador';
 
@@ -43,6 +44,7 @@ export default function MiDia({ datos, ahora }) {
       <div className="tablero-cabecera">
         <div>
           <h1>Mi día</h1>
+          <SaludoFiestas />
           <p className="selector-detalle midia-fecha">{fecha.charAt(0).toUpperCase() + fecha.slice(1)} · {total ? `${total} ${total === 1 ? 'cosa' : 'cosas'} para hacer` : 'todo al día'}</p>
         </div>
         <Link href="/bandeja" className="boton-secundario">Mis chats</Link>

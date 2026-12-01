@@ -19,6 +19,7 @@ import './whatsapp.css';
 import './whatsapp-2025.css';
 import './oscuro.css';
 import ModoOscuro from './componentes/ModoOscuro';
+import Navidad from './componentes/Navidad';
 import AlVolver from './componentes/AlVolver';
 import { SCRIPT_MODO } from '@/lib/modo';
 
@@ -63,6 +64,7 @@ export default async function PanelLayout({ children }) {
       {/* Modo oscuro antes de dibujar (si no, se ve un destello claro al abrir) */}
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_MODO }} />
       <ModoOscuro />
+      <Navidad />
       <Intro mostrar={conIntro} nombre={(perfil?.nombre ?? '').trim().split(/\s+/)[0] || null} />
       {alerta.nivel !== 'ok' && (
         <Link href="/equipo#uso" className={`aviso-uso ${alerta.nivel}`}>

@@ -7,11 +7,14 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { TEMAS } from '@/lib/temas';
 import { guardarModo, leerModo } from '@/lib/modo';
+import { guardarNavidad } from '@/lib/navidad';
+import { useNavidad } from '../componentes/Navidad';
 import NotificacionesPush from '../componentes/NotificacionesPush';
 import { generarClaveScript } from './acciones';
 
 export default function Perfil({ id, email, nombreInicial, temaInicial }) {
   const router = useRouter();
+  const navidad = useNavidad(); // 'fuera' si no es época: la opción no aparece
   const [tema, setTema] = useState(temaInicial);
   // Claro / oscuro / automático: se guarda en este dispositivo (lib/modo.js); se lee después de dibujar
   const [modo, setModo] = useState('claro');
@@ -76,6 +79,19 @@ export default function Perfil({ id, email, nombreInicial, temaInicial }) {
           ))}
         </div>
       </section>
+
+      {navidad !== 'fuera' && (
+        <section className="tarjeta">
+          <h2>Decoración navideña</h2>
+          <p className="selector-detalle">Luces y detalles de fiestas. Se apagan solas el 6 de enero. Se guarda en este dispositivo.</p>
+          <div className="pp-atajos" role="radiogroup" aria-label="Decoración navideña">
+            {[['si', 'Prendida'], ['no', 'Apagada']].map(([v, r]) => (
+              <button key={v} type="button" role="radio" aria-checked={navidad === v} className={`chip-filtro${navidad === v ? ' activo' : ''}`}
+                onClick={() => guardarNavidad(v === 'si')}>{r}</button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="tarjeta">
         <h2>Color de tu aplicación</h2>
