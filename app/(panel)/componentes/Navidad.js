@@ -16,8 +16,8 @@ export function useNavidad() {
 
 const LUCES = 24;
 
-// Guirnalda de luces arriba de todo. Ocupa su propia franja (el .app suma 12 px de margen superior cuando está prendida),
-// así que nunca tapa nombres ni botones. Con "reducir movimiento" no titila.
+// Guirnalda de luces arriba de todo, transparente y sin clics (ninguna pantalla tiene texto en esos 12 px). Prende también
+// data-navidad en el .app, que usan los gorritos del CSS. Con "reducir movimiento" no titila.
 export default function Navidad() {
   const estado = useNavidad();
   useEffect(() => {
