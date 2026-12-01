@@ -1239,16 +1239,23 @@ button.pv-cifra.activa { border-color: var(--acento); box-shadow: inset 0 0 0 1p
    Del 1 de diciembre al 6 de enero; cada persona la apaga en Perfil (lib/navidad.js, componentes/Navidad.js).
    La guirnalda es transparente (sin fondo propio) y queda en el margen libre de arriba: ninguna pantalla tiene texto en
    los primeros 12 px, y como no recibe clics no tapa botones. Los avisos fijos (z-index 90) quedan por encima. */
-.luces-navidad { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 80; display: flex; justify-content: space-around; pointer-events: none; overflow: hidden; background: none; }
-.luces-navidad::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 1px; background: #7C8985; opacity: .55; }
-.luces-navidad i { position: relative; width: 6px; height: 9px; margin-top: 2px; border-radius: 50% 50% 55% 55%; animation: luz-navidad 2.6s ease-in-out infinite; box-shadow: 0 0 4px 1px currentColor; }
-.luces-navidad i:nth-child(4n+1) { background: #E5484D; color: #E5484D; }
-.luces-navidad i:nth-child(4n+2) { background: #F5C84C; color: #F5C84C; animation-delay: .6s; }
-.luces-navidad i:nth-child(4n+3) { background: #46B97A; color: #46B97A; animation-delay: 1.2s; }
-.luces-navidad i:nth-child(4n) { background: #5AA9F0; color: #5AA9F0; animation-delay: 1.8s; }
-@keyframes luz-navidad { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
-@media (prefers-reduced-motion: reduce) { .luces-navidad i { animation: none; } }
-@media (max-width: 760px) { .luces-navidad { height: 9px; } .luces-navidad i { height: 7px; margin-top: 1px; } .luces-navidad i:nth-child(n+15) { display: none; } }
+.luces-navidad { position: fixed; top: 0; left: 0; right: 0; height: 18px; z-index: 80; display: flex; pointer-events: none; overflow: hidden; background: none; }
+/* Cada tramo: un cable que se curva hacia abajo y, en su extremo izquierdo, una bombita colgando de su portalámparas */
+.luces-navidad i { flex: 1 1 0; position: relative; height: 100%; display: block; }
+.luces-navidad i::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; border-bottom: 1.5px solid #2E5E3B; border-radius: 0 0 50% 50% / 0 0 100% 100%; opacity: .85; }
+.luces-navidad b { position: absolute; left: -4px; top: 5px; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background: radial-gradient(circle at 35% 30%, #fffc 0 13%, var(--luz) 48%); box-shadow: 0 0 7px 1px var(--luz); animation: luz-navidad 2.8s ease-in-out infinite; }
+.luces-navidad b::before { content: ""; position: absolute; left: 50%; top: -3px; width: 5px; height: 4px; margin-left: -2.5px; background: #2E5E3B; border-radius: 1px; }
+.luces-navidad i:nth-child(7n+1) b { --luz: #F59E0B; }
+.luces-navidad i:nth-child(7n+2) b { --luz: #22C55E; animation-delay: .4s; }
+.luces-navidad i:nth-child(7n+3) b { --luz: #F472B6; animation-delay: .8s; }
+.luces-navidad i:nth-child(7n+4) b { --luz: #A855F7; animation-delay: 1.2s; }
+.luces-navidad i:nth-child(7n+5) b { --luz: #FACC15; animation-delay: 1.6s; }
+.luces-navidad i:nth-child(7n+6) b { --luz: #3B82F6; animation-delay: 2s; }
+.luces-navidad i:nth-child(7n) b { --luz: #EF4444; animation-delay: 2.4s; }
+@keyframes luz-navidad { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .luces-navidad b { animation: none; } }
+@media (max-width: 760px) { .luces-navidad i:nth-child(n+11) { display: none; } }
 
 .app[data-navidad="on"] { --gorro-navidad: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'><path d='M6 40Q10 8 40 6Q38 22 54 38Z' fill='%23C62832'/><rect x='2' y='34' width='54' height='9' rx='4.5' fill='white' stroke='%23B9C2BF' stroke-width='1.6'/><circle cx='42' cy='7' r='6' fill='white' stroke='%23B9C2BF' stroke-width='1.6'/></svg>"); }
 /* Gorrito de Papá Noel: sobre el logo "AC", sobre el botón "Mis chats" del riel y sobre el título "Mis chats" de la lista */
@@ -1263,7 +1270,7 @@ button.pv-cifra.activa { border-color: var(--acento); box-shadow: inset 0 0 0 1p
 }
 .app[data-navidad="on"] .riel-marca::after { top: -13px; left: -9px; width: 36px; height: 29px; }
 .app[data-navidad="on"] .riel-boton[href="/bandeja"]::after { top: -9px; left: -4px; width: 26px; height: 21px; }
-.app[data-navidad="on"] .lista-titulo h1::after { top: -12px; left: -9px; width: 28px; height: 22px; }
+.app[data-navidad="on"] .lista-titulo h1::after { top: -9px; left: -8px; width: 28px; height: 22px; }
 .saludo-fiestas { margin: 2px 0 0; font-size: 12.5px; color: #8E1C25; font-weight: 600; }
 :root[data-modo="oscuro"] .saludo-fiestas { color: #F2A3A9; }
 
