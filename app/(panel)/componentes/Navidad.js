@@ -1,0 +1,41 @@
+'use client';
+
+import { useEffect, useSyncExternalStore } from 'react';
+import { EVENTO_NAVIDAD, estadoNavidad } from '@/lib/navidad';
+
+function suscribir(avisar) {
+  window.addEventListener('storage', avisar);
+  window.addEventListener(EVENTO_NAVIDAD, avisar);
+  return () => { window.removeEventListener('storage', avisar); window.removeEventListener(EVENTO_NAVIDAD, avisar); };
+}
+
+/** 'fuera' | 'no' | 'si'. En el servidor 'fuera', así el primer dibujo coincide y después se ajusta. */
+export function useNavidad() {
+  return useSyncExternalStore(suscribir, () => estadoNavidad(), () => 'fuera');
+}
+
+const LUCES = 24;
+
+// Guirnalda de luces arriba de todo. Ocupa su propia franja (el .app suma 12 px de margen superior cuando está prendida),
+// así que nunca tapa nombres ni botones. Con "reducir movimiento" no titila.
+export default function Navidad() {
+  const estado = useNavidad();
+  useEffect(() => {
+    const app = document.querySelector('.app');
+    if (!app) return undefined;
+    if (estado === 'si') app.setAttribute('data-navidad', 'on'); else app.removeAttribute('data-navidad');
+    return () => app.removeAttribute('data-navidad');
+  }, [estado]);
+  if (estado !== 'si') return null;
+  return (
+    <div className="luces-navidad" aria-hidden="true">
+      {Array.from({ length: LUCES }, (_, i) => <i key={i} />)}
+    </div>
+  );
+}
+
+/** Saludo chico para "Mi día". */
+export function SaludoFiestas() {
+  if (useNavidad() !== 'si') return null;
+  return <p className="saludo-fiestas">🎄 Felices fiestas, equipo</p>;
+}
