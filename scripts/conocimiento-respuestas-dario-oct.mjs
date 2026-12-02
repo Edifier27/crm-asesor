@@ -30,7 +30,7 @@ const NUEVOS = [
 - La promocion (15% o 25%) dura 1 año. Al terminar el cliente llama y, con un uso normal (consultas, estudios, operaciones), en general se la renuevan; con un caso de salud complejo no. Esto solo si pregunta: las promociones no se anuncian.`],
   ['Pago: IVA, debito y primer mes', `- El precio lleva IVA para directos y monotributistas. Con recibo de sueldo (derivacion) no lleva IVA.
 - Si elige vigencia inmediata, el primer mes se cobra un proporcional.
-- Fecha de debito a eleccion: el 5, el 10 o el 20.
+- Debito automatico: se puede adherir. Si pregunta, responder solo "si, se puede adherir a debito automatico". Nunca hablar de fechas de debito ni de vencimiento.
 - Formas de pago: todas las tarjetas de credito y debito, billeteras digitales, etc.`],
   ['Derivacion de aportes: prepagas, obras sociales, cautivas y jubilados', `- Para el tramite de derivacion se le pasa al cliente un instructivo (lo manda el asesor).
 - De prepaga a prepaga (ej.: de OSDE a Swiss Medical) se pasa de un mes al otro, sin tiempo de espera.

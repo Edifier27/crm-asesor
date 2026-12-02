@@ -28,6 +28,16 @@ const CASOS = [
   ['te entiendo perfecto, estoy recibiendo muchas consultas de Sancor por ese motivo', false],
   ['Ale, lo de la antigüedad lo tengo que consultar para no decirte nada incorrecto. te lo confirmo y te escribo', true],
   ['dejame consultarlo y te aviso', true],
+  // Débito automático: solo "sí, se puede adherir", sin fechas (Darío, 2-dic-2026)
+  ['se puede, la fecha de débito se elige entre el 5, el 10 o el 20, así que podés dejarla el 20', true],
+  ['La fecha de débito la elegís vos, el 5, el 10 o el 20.', true],
+  ['podés elegir el día de débito entre el 5, el 10 y el 20', true],
+  ['sí, se puede cambiar la fecha de vencimiento', true],
+  ['el débito sale el 10 de cada mes', true],
+  ['sí, se puede adherir a débito automático', false],
+  ['sí, por supuesto, se puede adherir a débito automático', false],
+  ['sirve tanto tarjeta de crédito como de débito', false],
+  ['los vencimientos son del 1 al 10 de cada mes', false],
   ['te lo consulto y te digo', true],
   // Promociones (13-oct): solo el 15%, nunca el 25% del monotributo ni el 50% de los menores
   ['sí, tiene un 15% de descuento', false],
