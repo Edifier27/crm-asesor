@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { edadDesde } from '@/lib/formato';
 
 const MIN = 1;
 const MAX = 6;
@@ -157,6 +158,10 @@ export default function VisorArchivo({ url, nombre, tipo, descarga, onCerrar, da
           <div className="visor-datos">
             {datos.dni && <DatoCopiable rotulo="DNI" valor={String(datos.dni).replace(/\D/g, '')} />}
             {datos.fecha_nacimiento && <DatoCopiable rotulo="Nacimiento" valor={fechaAR(datos.fecha_nacimiento)} />}
+            {/* Edad al día de hoy (Darío, 2-dic-2026) */}
+            {edadDesde(datos.fecha_nacimiento) && (
+              <span className="visor-dato"><span className="visor-dato-rotulo">Edad</span> <strong>{edadDesde(datos.fecha_nacimiento)}</strong></span>
+            )}
             {/* Recibo de sueldo: razón social y CUIT del empleador */}
             {datos.empleador && <DatoCopiable rotulo="Razón social" valor={datos.empleador} />}
             {datos.cuit_empleador && <DatoCopiable rotulo="CUIT" valor={String(datos.cuit_empleador).replace(/\D/g, '')} />}
