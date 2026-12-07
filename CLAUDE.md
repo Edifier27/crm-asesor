@@ -237,6 +237,10 @@ Nunca commitear secretos.
   erróneos, te esperan, para hoy (lo programado por el asesor, vencido o de hoy), falta de cobro (de `ventas`; "Reclamar" desde
   2 días) y el resumen del mes; cada chat sale una sola vez, en ese orden. La animación de entrada (Intro) dura 0,75 s (antes
   1,5 s) y no sale si el CRM se abre directo en un chat. Probar sin servidor: `/vista-previa?midia`.
+- UN SOLO AUDIO DE PLAN POR TURNO (Darío, 7-dic-2026, chat de Carolina Benavidez): la IA mandó el audio del SMG02 y el del
+  SMG20 seguidos; los dos mensajes del turno (`MAX_MENSAJES_POR_TURNO`) se gastaron en audios y la cotización no salió hasta las
+  8 de la mañana siguiente. Ahora `enviar_audio` (lib/ia/asesor.js) rechaza el segundo audio del turno (`audiosEnviados`) y, tras
+  el primero, le recuerda a la IA mandar la cotización de ESE plan: audio + cotización son los dos mensajes del turno.
 - Pendiente: transcripción de audios entrantes (proveedor a definir), seguimientos dentro de las 24 h.
 - Registro público desactivado: los usuarios se crean desde Supabase > Authentication.
 - `robots` bloquea indexación.
