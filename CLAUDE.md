@@ -241,6 +241,9 @@ Nunca commitear secretos.
   SMG20 seguidos; los dos mensajes del turno (`MAX_MENSAJES_POR_TURNO`) se gastaron en audios y la cotización no salió hasta las
   8 de la mañana siguiente. Ahora `enviar_audio` (lib/ia/asesor.js) rechaza el segundo audio del turno (`audiosEnviados`) y, tras
   el primero, le recuerda a la IA mandar la cotización de ESE plan: audio + cotización son los dos mensajes del turno.
+- ORDEN DE PLANES EN AMBA (Darío, 7-dic-2026): la IA arranca siempre con el SMG02 (su audio y su cotización); si el cliente
+  pregunta por otras opciones, más cobertura o más sanatorios, sigue con el SMG20; si pide algo más económico o le parece
+  caro, va con el S1. Nunca dos planes a la vez (`INSTRUCCIONES_COTIZAR` en lib/ia/asesor.js). Resto del país: S2 primero.
 - Pendiente: transcripción de audios entrantes (proveedor a definir), seguimientos dentro de las 24 h.
 - Registro público desactivado: los usuarios se crean desde Supabase > Authentication.
 - `robots` bloquea indexación.
