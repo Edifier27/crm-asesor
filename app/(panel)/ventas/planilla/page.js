@@ -7,8 +7,10 @@ import PlanillaVentas from './PlanillaVentas';
 
 export const metadata = { title: 'Planilla de ventas' };
 
-// Formulario de Microsoft donde se informa cada venta (boca de urna): a mano en la planilla (Darío, 16-nov-2026)
+// Formulario de Microsoft donde se informa cada venta (boca de urna): a mano en la planilla (Darío, 16-nov-2026).
+// Darío tiene uno nuevo desde el 7-dic-2026; las demás cuentas (Gaby) siguen con el de antes.
 const FORMULARIO_CARGA = 'https://forms.office.com/r/76aUFDmHfJ';
+const FORMULARIO_POR_CUENTA = { '744ee759-b166-4db6-95ed-6961e7c1c784': 'https://forms.office.com/r/sqBPPk0NSu' };
 
 // Mes actual en Argentina, como 'AAAA-MM'
 const mesDeHoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit' }).format(new Date());
@@ -22,6 +24,8 @@ export default async function PaginaPlanilla({ searchParams }) {
   const pedido = (await searchParams)?.mes;
   const mes = /^\d{4}-\d{2}$/.test(pedido ?? '') ? pedido : mesDeHoy();
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const formulario = FORMULARIO_POR_CUENTA[user?.id] ?? FORMULARIO_CARGA;
   // Las pestañas filtran por el mes de producción (migración 0076); sin la columna, por la fecha de venta
   const delMes = (campo) => supabase.from('ventas').select('*').gte(campo, `${mes}-01`).lt(campo, `${siguiente(mes)}-01`).order('fecha_venta').order('creado_at');
   let { data: filas, error } = await delMes('mes');
@@ -99,7 +103,7 @@ export default async function PaginaPlanilla({ searchParams }) {
       <div className="tablero-cabecera">
         <h1>Planilla de ventas</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <a href={FORMULARIO_CARGA} target="_blank" rel="noopener noreferrer" className="boton-primario">Cargar venta (formulario) ↗</a>
+          <a href={formulario} target="_blank" rel="noopener noreferrer" className="boton-primario">Cargar venta (formulario) ↗</a>
           <Link href="/ventas" className="boton-secundario">Tablero semanal</Link>
         </div>
       </div>
