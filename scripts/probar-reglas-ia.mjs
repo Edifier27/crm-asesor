@@ -1,6 +1,6 @@
 // Prueba de lib/ia/reglas-mensaje.js: node scripts/probar-reglas-ia.mjs
 import { evaluarSalud, esInstructivoCambioDeOpcion } from '../lib/ia/salud.js';
-import { motivoIgnoraFreno, motivoPlanFueraDeZona, motivoPrecioEspecialConRecibo, motivoProhibido, soloMayores66 } from '../lib/ia/reglas-mensaje.js';
+import { motivoIgnoraFreno, motivoPlanFueraDeZona, motivoPrecioEspecialConRecibo, motivoProhibido, soloMayores66, transicionSmg02S1 } from '../lib/ia/reglas-mensaje.js';
 
 const NOMBRES = ['Darío', 'Gabriela', 'Gaby'];
 // [texto, debe bloquearse]
@@ -153,5 +153,26 @@ console.table(SALUD.map(([grupo, esperado]) => {
 for (const [texto, es] of [['te paso el instructivo para el cambio de opción en Mi SSSalud', true], ['perfecto, aguardame un segundo', false]]) {
   if (esInstructivoCambioDeOpcion(texto) !== es) { fallas++; console.log('✗ instructivo:', texto); }
 }
-console.log(fallas ? `${fallas} caso(s) fallaron` : `Los ${CASOS.length + ZONAS.length + MONO.length + FRENOS.length + SALUD.length + EDADES.length + 2} casos dan lo esperado`);
+// SMG02 → S1: el audio de transición reemplaza al "S1 general" (cuenta de Gaby, 9-dic-2026). Biblioteca real de Gaby.
+const GABY = [
+  { id: 'trans', titulo: 'Del SMG02 AL S1 transicion GABY', zona: 'AMBA', planes: ['SMG02'] },
+  { id: 'trans20', titulo: 'Del SMG20 AL S2 transicion GABY', zona: 'todas', planes: ['SMG20'] },
+  { id: 's1', titulo: 'S1 general GABY', zona: 'AMBA', planes: ['S1'] },
+  { id: 'smg02', titulo: 'SMG02 general GABY', zona: 'AMBA', planes: ['SMG02'] },
+];
+const TRANS = [
+  ['pide el S1 general → sale la transición', transicionSmg02S1(GABY, 's1')?.id, 'trans'],
+  ['pide el SMG02 general → no cambia', transicionSmg02S1(GABY, 'smg02')?.id ?? null, null],
+  ['pide la transición misma → no cambia', transicionSmg02S1(GABY, 'trans')?.id ?? null, null],
+  ['pide la transición SMG20→S2 → no cambia', transicionSmg02S1(GABY, 'trans20')?.id ?? null, null],
+  ['audio inexistente → no cambia', transicionSmg02S1(GABY, 'xx')?.id ?? null, null],
+  ['transición de otra zona → no se usa', transicionSmg02S1([{ id: 't', titulo: 'Del SMG02 AL S1 transicion', zona: 'CORDOBA', planes: ['SMG02'] }, { id: 's1', titulo: 'S1 general', zona: 'AMBA', planes: ['S1'] }], 's1')?.id ?? null, null],
+  ['transición de todo el país + S1 de AMBA → se usa', transicionSmg02S1([{ id: 't', titulo: 'Del SMG02 al S1 transición', zona: 'todas', planes: ['SMG02'] }, { id: 's1', titulo: 'S1 general', zona: 'AMBA', planes: ['S1'] }], 's1')?.id, 't'],
+  ['sin audio de transición → null (sigue el S1 general)', transicionSmg02S1(GABY.filter((a) => a.id !== 'trans'), 's1')?.id ?? null, null],
+  ['audio de dos planes que incluye S1 → no es el general', transicionSmg02S1([...GABY, { id: 'dos', titulo: 'S1 y S2', zona: 'AMBA', planes: ['S1', 'S2'] }], 'dos')?.id ?? null, null],
+];
+for (const [nombre, obtenido, esperado] of TRANS) {
+  if (obtenido !== esperado) { fallas++; console.log('✗ transición S1:', nombre, '→', obtenido); }
+}
+console.log(fallas ? `${fallas} caso(s) fallaron` : `Los ${CASOS.length + ZONAS.length + MONO.length + FRENOS.length + SALUD.length + EDADES.length + 2 + TRANS.length} casos dan lo esperado`);
 process.exit(fallas ? 1 : 0);
