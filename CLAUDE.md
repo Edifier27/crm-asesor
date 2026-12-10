@@ -244,6 +244,13 @@ Nunca commitear secretos.
 - ORDEN DE PLANES EN AMBA (Darío, 7-dic-2026): la IA arranca siempre con el SMG02 (su audio y su cotización); si el cliente
   pregunta por otras opciones, más cobertura o más sanatorios, sigue con el SMG20; si pide algo más económico o le parece
   caro, va con el S1. Nunca dos planes a la vez (`INSTRUCCIONES_COTIZAR` en lib/ia/asesor.js). Resto del país: S2 primero.
+- AUDIO DE LA ZONA DEL CLIENTE Y SIN REPETIR (Darío, 10-dic-2026, lead de GBA de PrepagaYa): la IA mandó el audio del S2
+  ("Genérico interior") y cotizó el S1. `enviar_audio` pasa ahora por `audioDeSuZona` (lib/ia/cotizar-ia.js, con `audiosDelPlan`
+  de lib/audios-plan.js): si el audio elegido es de un plan que no existe en su zona (S2 en AMBA; S1 y SMG02 fuera de AMBA) o de
+  una zona que no le corresponde, se cambia ANTES de enviar por el del plan equivalente / de su zona (primero su zona puntual,
+  después el genérico de su región, por último "todo el país"); sin audio para su zona no sale ninguno. Solo con la zona
+  confirmada. Va antes del control de aportes. Además `planYaCotizado`: si ese plan ya se le cotizó en las últimas 48 h, el audio
+  no se repite ni "para corregir" (queda mal). Pruebas: `node scripts/probar-audio-zona.mjs`.
 - Pendiente: transcripción de audios entrantes (proveedor a definir), seguimientos dentro de las 24 h.
 - Registro público desactivado: los usuarios se crean desde Supabase > Authentication.
 - `robots` bloquea indexación.
