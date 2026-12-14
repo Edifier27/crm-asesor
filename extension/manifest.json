@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Asesor SMG para WhatsApp Web",
+  "version": "2.0.0",
+  "description": "Cotizador Swiss Medical, contactos, agenda con avisos y campañas de un clic al costado y dentro de WhatsApp Web.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "alarms",
+    "notifications",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
+  ],
+  "background": {
+    "service_worker": "fondo.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "Abrir el panel del asesor",
+    "default_icon": {
+      "16": "icono16.png",
+      "48": "icono48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "comun.js",
+        "whatsapp.js",
+        "barra.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icono16.png",
+    "48": "icono48.png",
+    "128": "icono128.png"
+  }
+}

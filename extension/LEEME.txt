@@ -1,0 +1,50 @@
+ASESOR SMG PARA WHATSAPP WEB (extensión de Chrome) · versión 2.0
+
+QUÉ HACE
+- Panel al costado de WhatsApp Web (el ícono de la extensión) con 5 pestañas:
+  · Cotizador: cotizadorsmg.com.ar adentro del panel. Copiar / Copiar imagen / Copiar comparación pasan la cotización
+    al chat abierto SIN enviarla (la revisás y tocás Enviar vos). Igual que la versión anterior.
+  · Hoy: a quién contactar ahora (vencidos, para hoy, nuevos sin contactar) y un Calendario del mes con lo programado.
+  · Contactos: tu lista (guardar, editar, importar pegando "Nombre, teléfono", respaldo).
+  · Campaña: elegís un grupo (los del mes pasado / no contestaron / contestaron y no cerraron) y de a un clic.
+  · Programados: mensajes con día y hora que salen solos (igual que antes).
+- Barra de botones DENTRO del chat (arriba de la caja de mensaje): Guardar, Etapa, ¿Contestó?, Programar, Cotizar, Campaña.
+- Alarmas: a la hora de algo programado suena un aviso de Chrome y el ícono muestra un globito con la cantidad de vencidos.
+  Funciona con Chrome abierto, aunque no tengas WhatsApp Web a la vista.
+
+CAMPAÑA DE UN CLIC
+- "Enviar y siguiente": la extensión abre el chat de ese contacto, escribe el mensaje con SU nombre y toca Enviar. Después
+  hay una pausa (por defecto 45 s) antes de habilitar el siguiente. Es UN mensaje por clic: no queda nada corriendo solo.
+- "Solo preparar": deja el mensaje escrito en el chat y NO lo manda; lo enviás vos y confirmás con "Ya lo envié".
+- Tope por día (por defecto 30), 2 a 4 versiones del texto que se van rotando, {nombre} se reemplaza por el primer nombre.
+- Quedan afuera: los marcados "No escribirle más", los que no tienen teléfono y los que recibieron algo hace menos de 3 días.
+- Si es fuera de lunes a viernes de 8 a 20, te pregunta antes de mandar.
+- ATENCIÓN: "Enviar y siguiente" manda DE VERDAD. Para probar usá solo contactos tuyos.
+
+INSTALAR (una sola vez)
+1. Descomprimir el .zip: queda la carpeta extension-whatsapp.
+2. Chrome → escribir en la barra:  chrome://extensions
+3. Prender "Modo de desarrollador" (arriba a la derecha). Si tenés la versión anterior ("Cotizador SMG para WhatsApp Web"), quitala.
+   (Los mensajes que tenías en "Programados" de la versión anterior no se pasan: son de otra instalación.)
+4. "Cargar descomprimida" → elegir la carpeta extension-whatsapp.
+5. Fijar el ícono (el rompecabezas de arriba → chinche).
+6. Abrir web.whatsapp.com, recargarla (F5): aparece la barra "Asesor" arriba de la caja de mensaje. Tocá el ícono: se abre el panel.
+
+PROBAR SIN RIESGO
+1. En WhatsApp abrí tu chat contigo mismo ("Tú" / "Mensaje a mí mismo"). Ahí tocá 💾 Guardar: te pide el teléfono (el tuyo).
+2. En Contactos importá 2 o 3 números de prueba (el tuyo, otro celular tuyo, un compañero que sepa).
+3. Poné a esos contactos "Contestó" y etapa "Cotizado", escribí un texto con {nombre} en Campaña, guardalo y tocá "Enviar y siguiente".
+4. Programá un aviso para dentro de 2 minutos (⏰ Programar) y mirá que suene y deje el chat listo.
+5. Recién cuando todo ande, usá contactos reales.
+
+DATOS
+- Todo se guarda en ESTE Chrome (no hay servidor). Si desinstalás la extensión o borrás los datos del navegador, se pierde.
+- Contactos → Respaldo → Exportar respaldo: bajá un archivo de vez en cuando (y antes de desinstalar).
+- WhatsApp Web no muestra el teléfono de los contactos que tenés agendados: la primera vez que guardás un chat, te lo pide.
+  Si el chat muestra el número (contactos no agendados), lo toma solo.
+
+SI ALGO DEJA DE ANDAR
+WhatsApp cambia su página cada tanto. Los lugares a revisar:
+- whatsapp.js (arriba de todo): CAJAS y BOTON_ENVIAR (la caja de mensaje y el botón Enviar).
+- barra.js: el nombre del chat (#main header span[dir="auto"]) y el pie (#main footer) para ubicar la barra.
+Después de cambiar un archivo: chrome://extensions → la flechita de recargar de la extensión, y F5 en WhatsApp Web.

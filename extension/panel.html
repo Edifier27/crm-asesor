@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cotizador SMG</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <nav class="pestanas">
+    <button class="pestana activa" data-vista="cotizador">Cotizador</button>
+    <button class="pestana" data-vista="hoy">Hoy <span id="cuenta-hoy" class="globito" hidden></span></button>
+    <button class="pestana" data-vista="contactos">Contactos</button>
+    <button class="pestana" data-vista="campana">Campaña</button>
+    <button class="pestana" data-vista="programados">Programados <span id="cuenta-programados" class="globito" hidden></span></button>
+  </nav>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <section id="vista-cotizador" class="vista">
+    <iframe id="cotizador" allow="clipboard-write; clipboard-read"></iframe>
+  </section>
+
+  <section id="vista-hoy" class="vista" hidden></section>
+  <section id="vista-contactos" class="vista" hidden></section>
+  <section id="vista-campana" class="vista" hidden></section>
+
+  <section id="vista-programados" class="vista" hidden>
+    <form id="form-programar" class="tarjeta">
+      <h2>Programar un mensaje que sale solo</h2>
+      <label>Teléfono
+        <input id="telefono" type="tel" placeholder="11 5555-1234" required>
+        <small id="telefono-ayuda" class="ayuda"></small>
+      </label>
+      <label>Mensaje
+        <textarea id="texto" rows="5" placeholder="Hola! ¿Pudiste ver el plan?" required></textarea>
+      </label>
+      <label>Día y hora
+        <input id="cuando" type="datetime-local" required>
+      </label>
+      <button type="submit" class="boton">Programar</button>
+      <p class="ayuda">Sale solo si la compu está prendida y Chrome abierto. Si Chrome estaba cerrado a esa hora, al abrirlo sale enseguida (hasta 2 h de atraso); con más atraso queda para que lo mandes vos.</p>
+    </form>
+
+    <div id="lista-programados"></div>
+  </section>
+
+  <script src="comun.js"></script>
+  <script src="panel.js"></script>
+  <script src="panel-gestion.js"></script>
+</body>
+</html>
