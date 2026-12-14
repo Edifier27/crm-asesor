@@ -43,7 +43,7 @@
     const ahora = Date.now();
     const { vencidos, paraHoy, despues } = GS.clasificarAgenda(agenda.filter((a) => por[a.contactoId]), ahora);
 
-    const abrirChat = (a) => { const c = por[a.contactoId]; if (!c.telefono) return aviso('Este contacto no tiene teléfono: cargalo en Contactos.', true); mandar({ telefono: c.telefono, texto: a.mensaje ? GS.aplicarPlantilla(a.mensaje, c) : '', modo: 'preparar', origen: { tipo: 'agenda', id: a.id } }).then((r) => r && !r.ok && aviso(r.error, true)); };
+    const abrirChat = (a) => { const c = por[a.contactoId]; const texto = a.mensaje ? GS.aplicarPlantilla(a.mensaje, c) : ''; const pedido = c.telefono ? mandar({ telefono: c.telefono, texto, modo: 'preparar', origen: { tipo: 'agenda', id: a.id } }) : chrome.runtime.sendMessage({ tipo: 'abrir-por-nombre', nombre: c.nombre, texto }); pedido.then((r) => r && !r.ok && aviso(r.error, true)); };
     const hecho = async (a) => { await GS.DB.cambiarAgenda(a.id, { estado: 'hecho' }); await GS.DB.guardarContacto({ id: a.contactoId, ultimoContacto: Date.now() }); };
 
     const fila = (a, venc) => {
@@ -153,7 +153,7 @@
       visibles.slice(0, 200).map((c) => h('div', { class: 'fila' },
         h('div', { class: 'f-t' }, h('b', {}, c.nombre || (c.telefono ? `+${c.telefono}` : 'Sin nombre')), ' ', chip(c.etapa), c.noEscribir ? h('span', { class: 'chip e-perdido' }, 'No escribirle') : null,
           h('small', {}, `${c.nombre && c.telefono ? `+${c.telefono} · ` : ''}${c.telefono ? '' : 'Sin teléfono · '}${c.contesto === true ? 'Contestó' : c.contesto === false ? 'No contestó' : 'Sin dato'}${c.ultimoContacto ? ` · último contacto ${GS.cuandoLindo(c.ultimoContacto).replace(/ \d\d:\d\d$/, '')}` : ''}`)),
-        h('div', { class: 'f-b' }, c.telefono ? btn('Abrir chat', () => mandar({ telefono: c.telefono, texto: '', modo: 'preparar', origen: null })) : null, !c.noEscribir && c.telefono ? btn('Mandarle hoy', async () => { await GS.DB.programar({ contactoId: c.id, cuando: Date.now(), mensaje: '' }); aviso('Quedó en Hoy.'); }, 'sec') : null, btn(sCon.abierto === c.id ? 'Cerrar' : 'Editar', () => { sCon.abierto = sCon.abierto === c.id ? null : c.id; dibujarContactos(); }, 'sec')),
+        h('div', { class: 'f-b' }, c.telefono ? btn('Abrir chat', () => mandar({ telefono: c.telefono, texto: '', modo: 'preparar', origen: null })) : (c.nombre ? btn('Abrir chat', () => chrome.runtime.sendMessage({ tipo: 'abrir-por-nombre', nombre: c.nombre, texto: '' }).then((r) => r && !r.ok && aviso(r.error, true))) : null), !c.noEscribir ? btn('Mandarle hoy', async () => { await GS.DB.programar({ contactoId: c.id, cuando: Date.now(), mensaje: '' }); aviso('Quedó en Hoy.'); }, 'sec') : null, btn(sCon.abierto === c.id ? 'Cerrar' : 'Editar', () => { sCon.abierto = sCon.abierto === c.id ? null : c.id; dibujarContactos(); }, 'sec')),
         sCon.abierto === c.id ? editor(c) : null)),
       visibles.length > 200 ? h('p', { class: 'ayuda' }, `Se muestran 200 de ${visibles.length}: usá el buscador.`) : null);
     if (document.activeElement === document.body && sCon.q) buscar.focus();

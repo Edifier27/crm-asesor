@@ -9,6 +9,7 @@ const GS = globalThis.GS;
 
 // ── Pestañas ──
 function irA(vista) {
+  if (vista === 'programados') telefonoDelChatAbierto();
   document.querySelectorAll('.pestana').forEach((x) => x.classList.toggle('activa', x.dataset.vista === vista));
   document.querySelectorAll('.vista').forEach((v) => { v.hidden = v.id !== `vista-${vista}`; });
   if (window.dibujarVista) window.dibujarVista(vista);
@@ -69,6 +70,31 @@ $('#telefono').addEventListener('input', () => {
   const n = normalizarTelefono($('#telefono').value);
   $('#telefono-ayuda').textContent = $('#telefono').value ? (n ? `Se manda a +${n}` : 'Número incompleto') : '';
 });
+
+// El teléfono se completa solo: con el chat que tenés abierto en WhatsApp Web, o eligiendo un contacto guardado
+function ponerTelefono(valor, ayuda) {
+  $('#telefono').value = valor;
+  $('#telefono').dispatchEvent(new Event('input'));
+  if (ayuda) $('#telefono-ayuda').textContent = `${ayuda} · se manda a +${normalizarTelefono(valor)}`;
+}
+async function llenarContactos() {
+  const lista = (await GS.DB.contactos()).filter((c) => c.telefono).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
+  const sel = $('#elegir-contacto');
+  sel.textContent = '';
+  sel.append(new Option('— o escribí el teléfono abajo —', ''));
+  for (const c of lista) sel.append(new Option(c.nombre || `+${c.telefono}`, c.telefono));
+}
+$('#elegir-contacto').addEventListener('change', (e) => { if (e.target.value) ponerTelefono(e.target.value, 'Contacto elegido'); });
+async function telefonoDelChatAbierto() {
+  try {
+    const tab = await pestanaWhatsApp();
+    if (!tab || $('#telefono').value) return;
+    const r = await chrome.tabs.sendMessage(tab.id, { tipo: 'chat-actual' });
+    if (r && r.telefono) ponerTelefono(r.telefono, `Chat abierto: ${r.nombre}`);
+  } catch { /* WhatsApp Web sin recargar: se escribe a mano */ }
+}
+llenarContactos();
+chrome.storage.onChanged.addListener((c) => { if (c.gs_contactos) llenarContactos(); });
 
 function valorLocal(fecha) {
   const p = (n) => String(n).padStart(2, '0');

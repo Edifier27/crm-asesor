@@ -59,6 +59,17 @@
   let avisoT = null;
   const avisar = (t) => { const a = $('aviso'); a.textContent = t; a.classList.add('visible'); clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('visible'), 3500); };
 
+  // Teléfono del chat: del título (contactos no agendados) o de los identificadores de los mensajes (ver whatsapp.js)
+  function telefonoDelChat() {
+    const t = GS.telefonoDelTitulo(nombreDelChat());
+    if (t) return t;
+    const filas = document.querySelectorAll('#main [data-id]');
+    for (let i = filas.length - 1; i >= 0 && i > filas.length - 60; i--) {
+      const m = /(?:true|false)_(\d{8,15})@(?:c\.us|s\.whatsapp\.net)/.exec(filas[i].getAttribute('data-id') || '');
+      if (m) return GS.normalizarTelefono(m[1]);
+    }
+    return '';
+  }
   function nombreDelChat() { const t = document.querySelector('#main header span[dir="auto"]'); return t ? t.textContent.trim() : ''; }
   const hayChat = () => Boolean(document.querySelector('#main header') && nombreDelChat());
 
@@ -71,8 +82,10 @@
     if (!hayChat()) { host.style.display = 'none'; return; }
     host.style.display = 'block';
     const nombre = nombreDelChat();
-    chat = { nombre, telefono: GS.telefonoDelTitulo(nombre) };
+    chat = { nombre, telefono: telefonoDelChat() };
     contacto = await buscar();
+    // Si el contacto estaba guardado sin teléfono y ahora se lo lee, se completa solo
+    if (contacto && !contacto.telefono && chat.telefono) contacto = await GS.DB.guardarContacto({ id: contacto.id, telefono: chat.telefono });
     const g = $('guardar');
     g.textContent = contacto ? '✔ Guardado' : '💾 Guardar'; g.classList.toggle('ok', Boolean(contacto));
     $('etapa').value = contacto ? contacto.etapa : 'nuevo';
@@ -87,21 +100,18 @@
     host.style.bottom = `${Math.max(8, window.innerHeight - r.top + 6)}px`;
   }
 
-  // Asegura el contacto (con teléfono si se puede): si el chat no muestra el número, lo pide una vez.
-  async function asegurarContacto({ pedirTelefono }) {
-    let tel = (contacto && contacto.telefono) || chat.telefono;
-    if (!tel && pedirTelefono) {
-      const t = window.prompt(`Teléfono de ${chat.nombre} (con código de área, sin 15). Sirve para campañas y para abrir su chat. Si lo dejás vacío se guarda sin teléfono:`, '');
-      tel = t ? GS.normalizarTelefono(t) : '';
-      if (t && !tel) avisar('Ese teléfono no parece válido: se guardó sin teléfono.');
-    }
-    const c = await GS.DB.guardarContacto({ id: contacto ? contacto.id : undefined, nombre: chat.nombre && !GS.telefonoDelTitulo(chat.nombre) ? chat.nombre : (contacto ? contacto.nombre : ''), telefono: tel || (contacto ? contacto.telefono : null) });
-    contacto = c; return c;
+  // Asegura el contacto con el teléfono si se lo pudo leer. Nunca lo pide: sin teléfono se guarda igual (se puede cargar en
+  // Contactos) y el chat se abre buscando su nombre; para las campañas sí hace falta el teléfono.
+  async function asegurarContacto() {
+    const tel = (contacto && contacto.telefono) || chat.telefono || null;
+    const nombre = chat.nombre && !GS.telefonoDelTitulo(chat.nombre) ? chat.nombre : (contacto ? contacto.nombre : '');
+    contacto = await GS.DB.guardarContacto({ id: contacto ? contacto.id : undefined, nombre, telefono: tel });
+    return contacto;
   }
 
-  $('guardar').addEventListener('click', async () => { await asegurarContacto({ pedirTelefono: true }); await refrescar(); avisar('Contacto guardado.'); });
-  $('etapa').addEventListener('change', async () => { const c = await asegurarContacto({ pedirTelefono: false }); await GS.DB.guardarContacto({ id: c.id, etapa: $('etapa').value }); await refrescar(); avisar(`Etapa: ${GS.rotuloEtapa($('etapa').value)}`); });
-  $('contesto').addEventListener('change', async () => { const c = await asegurarContacto({ pedirTelefono: false }); const v = $('contesto').value; await GS.DB.guardarContacto({ id: c.id, contesto: v === '' ? null : v === 'si' }); await refrescar(); });
+  $('guardar').addEventListener('click', async () => { const c = await asegurarContacto(); await refrescar(); avisar(c.telefono ? 'Contacto guardado.' : 'Guardado sin teléfono (para campañas cargalo en Contactos).'); });
+  $('etapa').addEventListener('change', async () => { const c = await asegurarContacto(); await GS.DB.guardarContacto({ id: c.id, etapa: $('etapa').value }); await refrescar(); avisar(`Etapa: ${GS.rotuloEtapa($('etapa').value)}`); });
+  $('contesto').addEventListener('change', async () => { const c = await asegurarContacto(); const v = $('contesto').value; await GS.DB.guardarContacto({ id: c.id, contesto: v === '' ? null : v === 'si' }); await refrescar(); });
   const abrirPanel = (vista) => chrome.runtime.sendMessage({ tipo: 'abrir-panel', vista }).catch(() => {});
   $('cotizar').addEventListener('click', () => abrirPanel('cotizador'));
   $('campania').addEventListener('click', () => abrirPanel('campana'));
@@ -116,7 +126,7 @@
   async function agendar(dia, hora) {
     const cuando = GS.instanteAR(dia, hora);
     if (!(cuando > Date.now())) return avisar('Elegí un día y hora que no hayan pasado.');
-    const c = await asegurarContacto({ pedirTelefono: true });
+    const c = await asegurarContacto();
     await GS.DB.programar({ contactoId: c.id, cuando, mensaje: $('msg').value });
     $('msg').value = ''; pop.classList.remove('abierto'); await refrescar();
     avisar(`Programado: ${GS.cuandoLindo(cuando)}`);

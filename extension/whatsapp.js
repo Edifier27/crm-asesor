@@ -30,6 +30,19 @@ function nombreDelChat() {
   return t ? t.textContent.trim() : '';
 }
 
+// Teléfono del chat abierto. WhatsApp Web muestra solo el nombre de los contactos agendados, pero cada mensaje trae su
+// identificador (data-id="false_5491155551234@c.us_…"): de ahí se lee. Grupos y contactos con identificador oculto (@lid) no tienen número.
+function telefonoDelChat() {
+  const titulo = nombreDelChat();
+  if (/^\+?[\d\s()-]{8,}$/.test(titulo)) return titulo.replace(/\D/g, '');
+  const filas = document.querySelectorAll('#main [data-id]');
+  for (let i = filas.length - 1; i >= 0 && i > filas.length - 60; i--) {
+    const m = /(?:true|false)_(\d{8,15})@(?:c\.us|s\.whatsapp\.net)/.exec(filas[i].getAttribute('data-id') || '');
+    if (m) return m[1];
+  }
+  return '';
+}
+
 function textoDe(caja) { return (caja.innerText || caja.textContent || '').replace(/\s+/g, ' ').trim(); }
 
 async function archivoDe(dataUrl) {
@@ -55,11 +68,38 @@ async function pegar({ texto, imagen }) {
 }
 
 chrome.runtime.onMessage.addListener((msg, remitente, responder) => {
-  if (msg.tipo === 'chat-actual') { responder({ nombre: nombreDelChat() }); return false; }
+  if (msg.tipo === 'chat-actual') { responder({ nombre: nombreDelChat(), telefono: telefonoDelChat() }); return false; }
+  if (msg.tipo === 'abrir-por-nombre') {
+    abrirPorNombre(msg).then(responder, (e) => responder({ ok: false, error: String(e && e.message || e) }));
+    return true;
+  }
   if (msg.tipo !== 'pegar') return false;
   pegar(msg).then(responder, (e) => responder({ ok: false, error: String(e && e.message || e) }));
   return true;
 });
+
+// Abre el chat de un contacto SIN teléfono buscando su nombre en WhatsApp Web. Solo deja el texto escrito (nunca lo envía) y
+// solo si el chat que se abrió se llama exactamente igual: con nombres repetidos, mejor no escribir en el chat equivocado.
+async function abrirPorNombre({ nombre, texto }) {
+  const buscador = document.querySelector('#side div[contenteditable="true"][data-tab="3"], div[contenteditable="true"][role="textbox"][data-tab="3"]');
+  if (!buscador) return { ok: false, error: 'No encuentro el buscador de WhatsApp Web. Abrí el chat a mano.' };
+  buscador.focus();
+  document.execCommand('selectAll');
+  document.execCommand('insertText', false, nombre);
+  const igual = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  let fila = null;
+  for (let i = 0; i < 8 && !fila; i++) {
+    await esperar(500);
+    const resultados = [...document.querySelectorAll('#pane-side [role="listitem"], #pane-side [role="row"], #pane-side [role="gridcell"]')];
+    fila = resultados.find((f) => [...f.querySelectorAll('span[title]')].some((t) => igual(t.getAttribute('title'), nombre)));
+  }
+  if (!fila) return { ok: false, error: `No encontré un chat llamado “${nombre}”. Abrilo a mano.` };
+  fila.click();
+  await esperar(900);
+  if (!igual(nombreDelChat(), nombre)) return { ok: false, error: 'Se abrió otro chat: no escribí nada.' };
+  if (texto) { const r = await pegar({ texto }); if (!r.ok) return r; }
+  return { ok: true, chat: nombreDelChat() };
+}
 
 // ── Programados ──
 function numeroInvalido() {

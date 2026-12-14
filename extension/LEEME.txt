@@ -1,4 +1,4 @@
-ASESOR SMG PARA WHATSAPP WEB (extensión de Chrome) · versión 2.0
+ASESOR SMG PARA WHATSAPP WEB (extensión de Chrome) · versión 2.1
 
 QUÉ HACE
 - Panel al costado de WhatsApp Web (el ícono de la extensión) con 5 pestañas:
@@ -22,11 +22,11 @@ CAMPAÑA DE UN CLIC
 - ATENCIÓN: "Enviar y siguiente" manda DE VERDAD. Para probar usá solo contactos tuyos.
 
 INSTALAR (una sola vez)
-1. Descomprimir el .zip: queda la carpeta extension-whatsapp.
+1. Descomprimir el .zip (clic derecho → Extraer todo): queda UNA carpeta que adentro tiene manifest.json. Esa es la que se elige en el paso 4.
 2. Chrome → escribir en la barra:  chrome://extensions
 3. Prender "Modo de desarrollador" (arriba a la derecha). Si tenés la versión anterior ("Cotizador SMG para WhatsApp Web"), quitala.
    (Los mensajes que tenías en "Programados" de la versión anterior no se pasan: son de otra instalación.)
-4. "Cargar descomprimida" → elegir la carpeta extension-whatsapp.
+4. "Cargar descomprimida" → elegir la carpeta que tiene manifest.json (si Chrome dice "falta el manifiesto", es que elegiste una carpeta de más afuera).
 5. Fijar el ícono (el rompecabezas de arriba → chinche).
 6. Abrir web.whatsapp.com, recargarla (F5): aparece la barra "Asesor" arriba de la caja de mensaje. Tocá el ícono: se abre el panel.
 
@@ -40,8 +40,11 @@ PROBAR SIN RIESGO
 DATOS
 - Todo se guarda en ESTE Chrome (no hay servidor). Si desinstalás la extensión o borrás los datos del navegador, se pierde.
 - Contactos → Respaldo → Exportar respaldo: bajá un archivo de vez en cuando (y antes de desinstalar).
-- WhatsApp Web no muestra el teléfono de los contactos que tenés agendados: la primera vez que guardás un chat, te lo pide.
-  Si el chat muestra el número (contactos no agendados), lo toma solo.
+- El teléfono se lee solo del chat abierto (del título si es un número, o de los identificadores de los mensajes). Si WhatsApp
+  no lo deja leer, el contacto se guarda igual SIN teléfono (nunca te lo pide en la barra): podés cargarlo en Contactos.
+- Sin teléfono: "Abrir chat" busca su nombre en WhatsApp Web y deja el mensaje escrito (nunca lo manda solo, y solo si el chat
+  que se abre se llama exactamente igual). Las campañas y los Programados que salen solos sí necesitan el teléfono.
+- En la pestaña Programados el teléfono se completa solo con el chat que tengas abierto, o elegís un contacto guardado.
 
 SI ALGO DEJA DE ANDAR
 WhatsApp cambia su página cada tanto. Los lugares a revisar:

@@ -55,11 +55,21 @@ async function revisarAgenda() {
   }
 }
 
+// Contacto sin teléfono: se busca su nombre en la pestaña de WhatsApp Web que ya está abierta (solo deja el texto escrito)
+async function abrirPorNombre(nombre, texto) {
+  const [tab] = await chrome.tabs.query({ url: 'https://web.whatsapp.com/*' });
+  if (!tab) { await chrome.tabs.create({ url: 'https://web.whatsapp.com/', active: true }); return { ok: false, error: 'Abrí WhatsApp Web y volvé a tocar “Abrir chat”.' }; }
+  await chrome.tabs.update(tab.id, { active: true });
+  try { return await chrome.tabs.sendMessage(tab.id, { tipo: 'abrir-por-nombre', nombre, texto }); }
+  catch { return { ok: false, error: 'Recargá WhatsApp Web (F5) para conectar la extensión.' }; }
+}
+
 async function abrirChatDeAgenda(id) {
   const [agenda, contactos] = await Promise.all([GS.DB.agenda(), GS.DB.contactos()]);
   const a = agenda.find((x) => x.id === id); if (!a) return;
   const c = contactos.find((x) => x.id === a.contactoId);
-  if (!c || !c.telefono) return;
+  if (!c) return;
+  if (!c.telefono) return abrirPorNombre(c.nombre, a.mensaje ? GS.aplicarPlantilla(a.mensaje, c) : '');
   await iniciarTrabajo({ id: `ag-${a.id}`, tipo: 'directo', telefono: c.telefono, texto: a.mensaje ? GS.aplicarPlantilla(a.mensaje, c) : '', modo: 'preparar', origen: { tipo: 'agenda', id: a.id } });
 }
 chrome.notifications.onClicked.addListener((nid) => { if (nid.startsWith('ag:')) abrirChatDeAgenda(nid.slice(3)); chrome.notifications.clear(nid); });
@@ -158,6 +168,7 @@ async function manejar(msg, remitente) {
     await iniciarTrabajo({ id, tipo: 'directo', telefono: t.telefono, texto: t.texto || '', modo: t.modo === 'enviar' ? 'enviar' : 'preparar', origen: t.origen || null });
     return { ok: true, id };
   }
+  if (msg.tipo === 'abrir-por-nombre') return abrirPorNombre(msg.nombre, msg.texto || '');
   // whatsapp.js pregunta al cargar si tiene que mandar algo
   if (msg.tipo === 'que-envio') {
     const { programados, enCurso } = await leer();

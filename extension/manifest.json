@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Asesor SMG para WhatsApp Web",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Cotizador Swiss Medical, contactos, agenda con avisos y campañas de un clic al costado y dentro de WhatsApp Web.",
   "permissions": [
     "sidePanel",
