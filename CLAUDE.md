@@ -174,6 +174,15 @@ Nunca commitear secretos.
   cliente" = `enviarLinkPago` con `linkAlta` (texto `mensajeAltaOnline`). Sin link, DNI + N° de precarga arman el de
   bienvenida. Los scripts de leads (v3.6) mandan `salesforce_id` (00Q… de la URL) → `contactos.salesforce_id`. Script de
   pedidos v0.2: semiautomático (abre el lead, toma el link de la pantalla); los pasos de Salesforce se automatizan después.
+- GESTIÓN (migración 0086, 14-dic-2026, `/gestion`, `lib/gestion.js`, `app/gestion/*`): CRM liviano SIN IA para trabajar al lado
+  de WhatsApp Web (primero como web; después una extensión de Chrome que muestre estas mismas pantallas en un panel). Tablas
+  propias y separadas del CRM (`gestion_contactos`, `gestion_agenda`, `gestion_config`, `gestion_envios`; RLS por cuenta). Pestañas:
+  Hoy (vencidos / para hoy / nuevos), Calendario (mes con lo programado), Contactos (alta, importar lista, ficha con etapa y
+  "¿contestó?" a mano), Cotizar (lista vigente vía `cotizarGestion`: el navegador no recibe la tabla de precios) y Campaña
+  manual (grupos: mes pasado / no contestaron / contestaron y no cerraron; tope diario 30, variantes de texto que rotan,
+  {nombre}; `linkWhatsApp` abre web.whatsapp.com con el texto escrito y el asesor aprieta Enter: NADA se manda solo).
+  Programar = alarma (cartel + sonido + notificación con la pestaña abierta, `Alarmas.js`) y mensaje listo a la hora.
+  Pruebas de la lógica: `node scripts/probar-gestion.mjs`. Sin leer los chats (el asesor marca si contestó).
 - PLANILLA DE VENTAS (migración 0075, 9-nov-2026, `/ventas/planilla`): tabla `ventas` (una fila por venta, RLS por cuenta),
   pestañas por mes (el de la fecha de venta). Las del CRM entran solas (trigger `venta_a_planilla` sobre `contactos.venta`
   y `etapa_id`; estado: Ganado = impactada, Falta de cobro = falta_de_cobro, Perdido = baja; desregulado → vigencia 1 del mes
