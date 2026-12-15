@@ -1,6 +1,6 @@
 // Prueba de lib/ia/reglas-mensaje.js: node scripts/probar-reglas-ia.mjs
 import { evaluarSalud, esInstructivoCambioDeOpcion } from '../lib/ia/salud.js';
-import { motivoIgnoraFreno, motivoPlanFueraDeZona, motivoPrecioEspecialConRecibo, motivoProhibido, soloMayores66, transicionSmg02S1 } from '../lib/ia/reglas-mensaje.js';
+import { motivoIgnoraFreno, motivoPlanFueraDeZona, motivoPrecioEspecialConRecibo, motivoProhibido, motivoTerceraPersona, soloMayores66, transicionSmg02S1 } from '../lib/ia/reglas-mensaje.js';
 
 const NOMBRES = ['Darío', 'Gabriela', 'Gaby'];
 // [texto, debe bloquearse]
@@ -59,6 +59,23 @@ console.table(CASOS.map(([texto, bloquear]) => {
   const bien = Boolean(motivo) === bloquear;
   if (!bien) fallas++;
   return { texto: texto.slice(0, 70), esperado: bloquear ? 'bloquea' : 'sale', obtenido: motivo ?? 'sale', '': bien ? '✓' : '✗' };
+}));
+// Tercera persona al cliente (Xiomara, 15-dic-2026: "pasame la foto del DNI de Xiomara")
+const TERCERA = [
+  ['perfecto! pasame la foto del DNI de Xiomara y el de tu pareja, frente y dorso', 'Xiomara Gómez', true],
+  ['me pasás el mail de Xiomara?', 'Xiomara', true],
+  ['pasame tu DNI y el de tu pareja, frente y dorso', 'Xiomara Gómez', false],
+  ['hola Xiomara! cómo estás?', 'Xiomara Gómez', false],
+  ['te paso la cotización, Xiomara', 'Xiomara', false],
+  ['pasame el DNI de Luis', 'Xiomara', false],
+  ['pasame el DNI de Ana', 'Ana María', true],
+  ['pasame el DNI de Luis', null, false]
+];
+console.table(TERCERA.map(([texto, nombre, bloquear]) => {
+  const motivo = motivoTerceraPersona(texto, nombre);
+  const bien = Boolean(motivo) === bloquear;
+  if (!bien) fallas++;
+  return { texto: texto.slice(0, 70), esperado: bloquear ? 'bloquea' : 'sale', obtenido: motivo ? 'bloquea' : 'sale', '': bien ? '✓' : '✗' };
 }));
 // Planes por zona (chat de Milagros, La Plata: le ofreció el S2 siendo AMBA)
 const ZONAS = [

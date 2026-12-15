@@ -251,6 +251,13 @@ Nunca commitear secretos.
   después el genérico de su región, por último "todo el país"); sin audio para su zona no sale ninguno. Solo con la zona
   confirmada. Va antes del control de aportes. Además `planYaCotizado`: si ese plan ya se le cotizó en las últimas 48 h, el audio
   no se repite ni "para corregir" (queda mal). Pruebas: `node scripts/probar-audio-zona.mjs`.
+- DNI DE TODOS LOS QUE CONTRATAN Y SIN TERCERA PERSONA (Darío, 15-dic-2026, chat de Xiomara, Campana): cotizó 2 personas y la IA
+  pidió solo el DNI del titular, y lo escribió como "el DNI de Xiomara" siendo ella quien escribe. Ahora, al confirmar, pide
+  frente y dorso del DNI de cada integrante del grupo (`datosDelAlta` en lib/ia/datos-alta.js cuenta las personas del
+  relevamiento y exige el DNI completo de cada una: `faltan` frena el "listo_para_cerrar" hasta tenerlos; lo que ya mandó o se
+  está leyendo no se vuelve a pedir). Revierte lo del 17-nov (solo el titular). Y `motivoTerceraPersona` (lib/ia/reglas-mensaje.js)
+  bloquea "el DNI/mail/datos de <nombre del cliente>" en `enviar_mensaje`: al cliente se le habla de vos y a los demás por
+  parentesco ("tu pareja"). Pruebas: `probar-datos-alta`, `probar-reglas-ia`.
 - Pendiente: transcripción de audios entrantes (proveedor a definir), seguimientos dentro de las 24 h.
 - Registro público desactivado: los usuarios se crean desde Supabase > Authentication.
 - `robots` bloquea indexación.
