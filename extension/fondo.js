@@ -34,7 +34,7 @@ async function cambiar(id, cambios) {
 }
 
 chrome.alarms.onAlarm.addListener((alarma) => {
-  if (alarma.name === 'revisar' || alarma.name.startsWith('prog:')) { revisar(); revisarAgenda(); }
+  if (alarma.name === 'revisar' || alarma.name.startsWith('prog:')) { revisar(); revisarAgenda(); pasoAuto(); }
 });
 
 // ── Agenda: avisos a la hora y globito con lo vencido sobre el ícono ──
@@ -82,6 +82,51 @@ chrome.notifications.onButtonClicked.addListener(async (nid, i) => {
 });
 chrome.storage.onChanged.addListener((c) => { if (c.gs_agenda) revisarAgenda(); });
 
+// ── Campaña automática: "enviar a todos de a poco" ──
+// Con Chrome abierto, manda de a UNO, con una pausa de entre 1 y 2 veces la pausa configurada, hasta el tope diario, solo en
+// horario hábil (salvo que se haya empezado a propósito fuera de horario). Se frena sola si fallan 3 envíos seguidos o si no
+// quedan contactos. Cada mensaje sale por el mismo camino que "Enviar y siguiente". Se puede pausar cuando se quiera.
+const AUTO_ERRORES_MAX = 3;
+async function leerAuto() { return (await chrome.storage.local.get('auto')).auto || null; }
+async function guardarAuto(cambios) { const a = { ...(await leerAuto()), ...cambios }; await chrome.storage.local.set({ auto: a }); return a; }
+const demoraAuto = (pausaSeg) => Math.round(Math.max(30, pausaSeg) * 1000 * (1 + Math.random())); // 30 s es lo mínimo que deja Chrome entre alarmas
+async function detenerAuto(estado, aviso) {
+  await guardarAuto({ activa: false, estado, proximo: null, actual: null });
+  if (aviso) chrome.notifications.create(`auto-${Date.now()}`, { type: 'basic', iconUrl: 'icono128.png', title: 'Campaña automática', message: estado, requireInteraction: false });
+}
+
+async function pasoAuto() {
+  const a = await leerAuto();
+  if (!a || !a.activa) return;
+  const { enCurso } = await leer();
+  if (enCurso) return;                                  // todavía hay un mensaje saliendo
+  if (a.proximo && Date.now() < a.proximo) return;      // falta para la pausa
+  if (!a.forzarHorario && !GS.enHorarioHabil()) { await guardarAuto({ estado: 'Esperando el horario hábil (lunes a viernes de 8 a 20).', proximo: null }); return; }
+  const cfg = await GS.DB.config();
+  const envios = await GS.DB.envios();
+  const cupo = GS.cupoDelDia(envios, cfg.tope);
+  if (cupo.quedan <= 0) { await guardarAuto({ estado: `Hoy ya van los ${cupo.tope}. Sigo mañana.`, proximo: null }); return; }
+  const variante = GS.varianteQueToca(cfg.variantes, envios.length);
+  if (!variante) return detenerAuto('Falta el texto del mensaje: escribilo en "Editar mensajes".', true);
+  const lista = GS.elegibles(await GS.DB.contactos(), a.grupo).filter((c) => !(a.saltar || []).includes(c.id));
+  if (!lista.length) return detenerAuto(`Terminó: no quedan contactos en este grupo (${a.enviados || 0} enviados en esta tanda).`, true);
+  const c = lista[0];
+  await guardarAuto({ estado: `Mandando a ${c.nombre || `+${c.telefono}`}…`, actual: c.id, quedan: lista.length });
+  await iniciarTrabajo({ id: `a-${Date.now()}`, tipo: 'directo', telefono: c.telefono, texto: GS.aplicarPlantilla(variante.texto, c), modo: 'enviar', origen: { tipo: 'campania', contactoId: c.id, grupo: a.grupo, variante: variante.indice, auto: true } });
+}
+
+// Lo que pasó con un envío de la campaña automática: sigue con el próximo o se frena
+async function resultadoAuto(origen, ok, error) {
+  const a = await leerAuto();
+  if (!a || !a.activa) return;
+  const cfg = await GS.DB.config();
+  if (ok) { await guardarAuto({ errores: 0, enviados: (a.enviados || 0) + 1, proximo: Date.now() + demoraAuto(cfg.pausa), estado: 'Esperando para mandar el próximo…', actual: null }); return; }
+  const errores = (a.errores || 0) + 1;
+  const saltar = [...(a.saltar || []), origen.contactoId]; // el que falló no se reintenta en esta tanda
+  if (errores >= AUTO_ERRORES_MAX) return guardarAuto({ activa: false, errores, saltar, proximo: null, actual: null, estado: `Se detuvo: fallaron ${errores} envíos seguidos (${error || 'sin detalle'}). Revisá WhatsApp Web.` }).then(() => chrome.notifications.create(`auto-${Date.now()}`, { type: 'basic', iconUrl: 'icono128.png', title: 'Campaña automática detenida', message: `Fallaron ${errores} envíos seguidos. Revisá WhatsApp Web.` }));
+  await guardarAuto({ errores, saltar, proximo: Date.now() + demoraAuto(cfg.pausa), estado: `No salió el último (${error || 'sin detalle'}). Sigo con el próximo…`, actual: null });
+}
+
 // ── Envíos (programados y directos) ──
 // Pone al día los vencidos y arranca el próximo envío.
 async function revisar() {
@@ -101,7 +146,10 @@ async function revisar() {
       p.estado = 'error';
       p.error = 'WhatsApp Web no respondió (¿estaba abierto y conectado?).';
     }
-    if (enCurso.tipo === 'directo') await chrome.storage.local.set({ ultimoResultado: { id: enCurso.id, ok: false, error: 'WhatsApp Web no respondió (¿estaba abierto y conectado?).', origen: enCurso.origen, at: Date.now() } });
+    if (enCurso.tipo === 'directo') {
+      await chrome.storage.local.set({ ultimoResultado: { id: enCurso.id, ok: false, error: 'WhatsApp Web no respondió (¿estaba abierto y conectado?).', origen: enCurso.origen, at: Date.now() } });
+      if (enCurso.origen && enCurso.origen.auto) await resultadoAuto(enCurso.origen, false, 'WhatsApp Web no respondió');
+    }
     await chrome.storage.local.set({ programados, enCurso: null });
     return revisar();
   }
@@ -169,6 +217,12 @@ async function manejar(msg, remitente) {
     return { ok: true, id };
   }
   if (msg.tipo === 'abrir-por-nombre') return abrirPorNombre(msg.nombre, msg.texto || '');
+  if (msg.tipo === 'auto-iniciar') {
+    await chrome.storage.local.set({ auto: { activa: true, grupo: msg.grupo, forzarHorario: Boolean(msg.forzarHorario), desde: Date.now(), enviados: 0, errores: 0, saltar: [], proximo: null, estado: 'Empezando…' } });
+    await pasoAuto();
+    return { ok: true };
+  }
+  if (msg.tipo === 'auto-pausar') { await guardarAuto({ activa: false, estado: 'En pausa. Lo que ya salió quedó registrado.', proximo: null, actual: null }); return { ok: true }; }
   // whatsapp.js pregunta al cargar si tiene que mandar algo
   if (msg.tipo === 'que-envio') {
     const { programados, enCurso } = await leer();
@@ -192,6 +246,7 @@ async function manejar(msg, remitente) {
         }
       }
       await chrome.storage.local.set({ ultimoResultado: { id: msg.id, ok: Boolean(msg.ok), error: msg.error || '', preparado: Boolean(msg.preparado), origen: o, at: Date.now() } });
+      if (o.auto) await resultadoAuto(o, Boolean(msg.ok), msg.error);
     } else {
       await cambiar(msg.id, msg.ok
         ? { estado: 'enviado', enviadoAt: Date.now(), error: '' }

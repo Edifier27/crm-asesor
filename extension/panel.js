@@ -15,6 +15,7 @@ function irA(vista) {
   if (window.dibujarVista) window.dibujarVista(vista);
 }
 document.querySelectorAll('.pestana').forEach((b) => b.addEventListener('click', () => irA(b.dataset.vista)));
+$('#volver-hoy').addEventListener('click', () => irA('hoy'));
 
 let avisoTimer = null;
 function avisar(texto, error = false) {

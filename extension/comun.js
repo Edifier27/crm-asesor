@@ -34,6 +34,19 @@
     return Array.from({ length: celdas.length / 7 }, (_, i) => celdas.slice(i * 7, i * 7 + 7));
   }
 
+  /** El instante de dentro de `n` días a esa hora (Argentina). */
+  const enDias = (n, hhmm = '10:00') => instanteAR(sumarDias(diaAR(), n), hhmm);
+  /** El próximo lunes a esa hora (si hoy es lunes, el de la semana que viene). */
+  const proximoLunes = (hhmm = '10:00') => { const d = diaSemanaAR(); return enDias(d === 1 ? 7 : (8 - d) % 7, hhmm); };
+  /** "hoy 17:30", "mañana", "lun 21": lo justo para una pastilla. */
+  function cuandoCorto(d, ahora = Date.now()) {
+    const dia = diaAR(d); const hoy = diaAR(ahora);
+    if (dia === hoy) return `hoy ${horaAR(d)}`;
+    if (dia === sumarDias(hoy, 1)) return 'mañana';
+    const p = pared(d);
+    return `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][p.getUTCDay()]} ${p.getUTCDate()}`;
+  }
+
   // ---------- Teléfonos ----------
   function normalizarTelefono(valor) {
     let d = String(valor || '').replace(/\D/g, '');
@@ -65,6 +78,15 @@
       .replace(/\s+([,.;:!?])/g, '$1').replace(/[ \t]{2,}/g, ' ').trim();
   }
   const linkWhatsApp = (telefono, texto = '') => `https://web.whatsapp.com/send?phone=${String(telefono).replace(/\D/g, '')}${texto ? `&text=${encodeURIComponent(texto)}` : ''}`;
+
+  // Cómo terminó la charla: un toque cambia la etapa y deja programado el próximo aviso (a las 10:00)
+  const RESULTADOS = [
+    { id: 'lo_piensa', rotulo: 'Lo piensa', hint: '+2 días', etapa: 'cotizado', contesto: true, dias: 2 },
+    { id: 'pidio_precio', rotulo: 'Pidió precio', hint: '+1 día', etapa: 'en_conversacion', contesto: true, dias: 1 },
+    { id: 'no_contesto', rotulo: 'No contestó', hint: '+3 días', contesto: false, dias: 3 },
+    { id: 'no_le_interesa', rotulo: 'No le interesa', etapa: 'perdido', contesto: true, noEscribir: true },
+    { id: 'compro', rotulo: 'Compró ✔', etapa: 'ganado', contesto: true }
+  ];
 
   // ---------- Etapas, grupos y campaña ----------
   const ETAPAS = [['nuevo', 'Nuevo'], ['en_conversacion', 'En conversación'], ['cotizado', 'Cotizado'], ['por_cerrar', 'Por cerrar'], ['ganado', 'Ganado'], ['perdido', 'Perdido']];
@@ -142,7 +164,7 @@
       const nombreMin = String(datos.nombre || '').trim().toLowerCase();
       let c = lista.find((x) => (datos.id && x.id === datos.id) || (datos.telefono && x.telefono === datos.telefono) || (!datos.telefono && !x.telefono && nombreMin && String(x.nombre || '').trim().toLowerCase() === nombreMin));
       if (!c) { c = { id: uid(), telefono: null, nombre: '', etapa: 'nuevo', contesto: null, noEscribir: false, notas: '', ultimoContacto: null, creado: Date.now() }; lista.push(c); }
-      for (const campo of ['nombre', 'telefono', 'etapa', 'contesto', 'noEscribir', 'notas', 'ultimoContacto']) if (campo in datos && datos[campo] !== undefined) c[campo] = datos[campo];
+      for (const campo of ['nombre', 'telefono', 'etapa', 'contesto', 'noEscribir', 'notas', 'ultimoContacto', 'resultado']) if (campo in datos && datos[campo] !== undefined) c[campo] = datos[campo];
       await escribir(K.contactos, lista);
       return c;
     }),
@@ -168,6 +190,21 @@
       }
       await escribir(K.contactos, lista);
       return { creados, repetidos, invalidos };
+    }),
+
+    /** "¿Cómo terminó?": cambia etapa y "contestó", reemplaza lo pendiente por un único aviso nuevo (o ninguno). Devuelve el contacto. */
+    aplicarResultado: (contactoId, resultadoId) => serie(async () => {
+      const r = RESULTADOS.find((x) => x.id === resultadoId); if (!r) return null;
+      const lista = await leer(K.contactos, []);
+      const c = lista.find((x) => x.id === contactoId); if (!c) return null;
+      if (r.etapa) c.etapa = r.etapa;
+      c.contesto = r.contesto; c.resultado = r.id; c.ultimoContacto = Date.now();
+      if (r.noEscribir) c.noEscribir = true;
+      await escribir(K.contactos, lista);
+      const agenda = (await leer(K.agenda, [])).filter((a) => !(a.contactoId === contactoId && a.estado === 'pendiente'));
+      if (r.dias) agenda.push({ id: uid(), contactoId, cuando: enDias(r.dias), mensaje: null, estado: 'pendiente', avisado: false, creado: Date.now() });
+      await escribir(K.agenda, agenda);
+      return c;
     }),
 
     programar: ({ contactoId, cuando, mensaje }) => serie(async () => {
@@ -212,7 +249,7 @@
   };
 
   root.GS = {
-    diaAR, instanteAR, horaAR, sumarDias, diaSemanaAR, cuandoLindo, semanasDelMes, MESES, DIAS_SEMANA,
+    diaAR, instanteAR, horaAR, sumarDias, diaSemanaAR, cuandoLindo, enDias, proximoLunes, cuandoCorto, RESULTADOS, semanasDelMes, MESES, DIAS_SEMANA,
     normalizarTelefono, telefonoDelTitulo, primerNombre, aplicarPlantilla, linkWhatsApp,
     ETAPAS, rotuloEtapa, GRUPOS, elegibles, contarPorGrupo, cupoDelDia, varianteQueToca, enHorarioHabil,
     clasificarAgenda, agendaPorDia, DB, K

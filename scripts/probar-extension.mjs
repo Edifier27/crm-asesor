@@ -99,4 +99,20 @@ await t('datos: escrituras seguidas no se pisan', async () => {
   await Promise.all(Array.from({ length: 20 }, (_, i) => GS.DB.guardarContacto({ nombre: `N${i}`, telefono: `54911555500${String(i).padStart(2, '0')}` })));
   assert.equal((await GS.DB.contactos()).length, 20);
 });
+await t('fechas rápidas: mañana, en 3 días, el lunes y cómo se muestran', () => {
+  assert.equal(GS.enDias(1), GS.instanteAR(GS.sumarDias(GS.diaAR(), 1), '10:00'));
+  const lunes = GS.proximoLunes(); assert.equal(GS.diaSemanaAR(lunes), 1); assert.ok(lunes > Date.now()); assert.ok(lunes - Date.now() <= 8 * 86_400_000);
+  const ahoraMs = Date.parse('2026-12-14T15:00:00Z'); // lunes 12:00 AR
+  assert.equal(GS.cuandoCorto(Date.parse('2026-12-14T20:30:00Z'), ahoraMs), 'hoy 17:30'); assert.equal(GS.cuandoCorto(Date.parse('2026-12-15T13:00:00Z'), ahoraMs), 'mañana'); assert.equal(GS.cuandoCorto(Date.parse('2026-12-18T13:00:00Z'), ahoraMs), 'vie 18');
+});
+await t('"¿Cómo terminó?": cambia etapa y deja un solo aviso', async () => {
+  limpiar();
+  const c1 = await GS.DB.guardarContacto({ nombre: 'Ana', telefono: '5491122223333' });
+  await GS.DB.programar({ contactoId: c1.id, cuando: Date.now() + 1000, mensaje: 'viejo' });
+  let c2 = await GS.DB.aplicarResultado(c1.id, 'lo_piensa'); assert.equal(c2.etapa, 'cotizado'); assert.equal(c2.contesto, true); assert.equal(c2.resultado, 'lo_piensa');
+  let ag = await GS.DB.agenda(); assert.equal(ag.length, 1); assert.equal(ag[0].cuando, GS.enDias(2)); assert.equal(ag[0].estado, 'pendiente');
+  c2 = await GS.DB.aplicarResultado(c1.id, 'no_contesto'); assert.equal(c2.contesto, false); assert.equal(c2.etapa, 'cotizado'); ag = await GS.DB.agenda(); assert.equal(ag.length, 1); assert.equal(ag[0].cuando, GS.enDias(3));
+  c2 = await GS.DB.aplicarResultado(c1.id, 'no_le_interesa'); assert.equal(c2.etapa, 'perdido'); assert.equal(c2.noEscribir, true); assert.equal((await GS.DB.agenda()).length, 0);
+  c2 = await GS.DB.aplicarResultado(c1.id, 'compro'); assert.equal(c2.etapa, 'ganado'); assert.equal(await GS.DB.aplicarResultado(c1.id, 'inexistente'), null);
+});
 console.log(`\n${n} pruebas OK`);

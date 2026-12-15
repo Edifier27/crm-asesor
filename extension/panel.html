@@ -7,26 +7,25 @@
 </head>
 <body>
   <nav class="pestanas">
-    <button class="pestana activa" data-vista="cotizador">Cotizador</button>
-    <button class="pestana" data-vista="hoy">Hoy <span id="cuenta-hoy" class="globito" hidden></span></button>
-    <button class="pestana" data-vista="contactos">Contactos</button>
+    <button class="pestana activa" data-vista="hoy">Hoy <span id="cuenta-hoy" class="globito" hidden></span></button>
     <button class="pestana" data-vista="campana">Campaña</button>
-    <button class="pestana" data-vista="programados">Programados <span id="cuenta-programados" class="globito" hidden></span></button>
+    <button class="pestana" data-vista="contactos">Contactos</button>
+    <button class="pestana" data-vista="cotizador">Cotizador</button>
   </nav>
 
   <div id="aviso" class="aviso" hidden></div>
 
-  <section id="vista-cotizador" class="vista">
+  <section id="vista-hoy" class="vista"></section>
+  <section id="vista-campana" class="vista" hidden></section>
+  <section id="vista-contactos" class="vista" hidden></section>
+  <section id="vista-cotizador" class="vista" hidden>
     <iframe id="cotizador" allow="clipboard-write; clipboard-read"></iframe>
   </section>
 
-  <section id="vista-hoy" class="vista" hidden></section>
-  <section id="vista-contactos" class="vista" hidden></section>
-  <section id="vista-campana" class="vista" hidden></section>
-
   <section id="vista-programados" class="vista" hidden>
+    <div class="pc" style="padding-bottom:0"><button type="button" class="b g" id="volver-hoy">‹ Volver a Hoy</button></div>
     <form id="form-programar" class="tarjeta">
-      <h2>Programar un mensaje que sale solo</h2>
+      <h2>Mensajes que salen solos <span id="cuenta-programados" class="globito" hidden></span></h2>
       <label>Contacto guardado
         <select id="elegir-contacto"><option value="">— o escribí el teléfono abajo —</option></select>
       </label>

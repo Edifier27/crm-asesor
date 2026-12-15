@@ -1,25 +1,33 @@
-ASESOR SMG PARA WHATSAPP WEB (extensión de Chrome) · versión 2.1
+ASESOR SMG PARA WHATSAPP WEB (extensión de Chrome) · versión 2.2
 
 QUÉ HACE
-- Panel al costado de WhatsApp Web (el ícono de la extensión) con 5 pestañas:
-  · Cotizador: cotizadorsmg.com.ar adentro del panel. Copiar / Copiar imagen / Copiar comparación pasan la cotización
-    al chat abierto SIN enviarla (la revisás y tocás Enviar vos). Igual que la versión anterior.
-  · Hoy: a quién contactar ahora (vencidos, para hoy, nuevos sin contactar) y un Calendario del mes con lo programado.
-  · Contactos: tu lista (guardar, editar, importar pegando "Nombre, teléfono", respaldo).
-  · Campaña: elegís un grupo (los del mes pasado / no contestaron / contestaron y no cerraron) y de a un clic.
-  · Programados: mensajes con día y hora que salen solos (igual que antes).
-- Barra de botones DENTRO del chat (arriba de la caja de mensaje): Guardar, Etapa, ¿Contestó?, Programar, Cotizar, Campaña.
-- Alarmas: a la hora de algo programado suena un aviso de Chrome y el ícono muestra un globito con la cantidad de vencidos.
-  Funciona con Chrome abierto, aunque no tengas WhatsApp Web a la vista.
+- PASTILLA en el encabezado del chat, junto al nombre (no tapa mensajes, ni la lista de chats ni la caja de escribir):
+  muestra la etapa y el próximo aviso ("Cotizado · ⏰ mañana"). Al tocarla se abre una tarjeta con:
+  · ¿Cómo terminó?: Lo piensa (+2 días) / Pidió precio (+1 día) / No contestó (+3 días) / No le interesa / Compró.
+    Un toque cambia la etapa y deja programado el próximo aviso (a las 10:00). "No le interesa" lo saca de las campañas.
+  · Escribirle de nuevo: Mañana / En 3 días / El lunes / Elegir… (con mensaje opcional).
+  · Nota: se guarda sola.
+  El botón redondo "$" abre el cotizador.
+- PANEL al costado (el ícono de la extensión), con 4 pestañas:
+  · Hoy: a quién escribirle ahora (un botón "Escribir" por persona: abre su chat con el mensaje listo), lo que viene, y el calendario.
+  · Campaña: elegís un grupo y de a un clic ("Enviar y siguiente"), o "Enviar a todos de a poco" (ver abajo).
+  · Contactos: tu lista (editar, importar pegando "Nombre, teléfono", respaldo).
+  · Cotizador: cotizadorsmg.com.ar adentro del panel; Copiar / Copiar imagen pasan la cotización al chat abierto SIN enviarla.
+  · "Programados que salen solos" (el de siempre): un link al pie de Hoy.
+- Alarmas: a la hora de un aviso suena una notificación de Chrome y el ícono muestra un globito con los vencidos.
 
-CAMPAÑA DE UN CLIC
-- "Enviar y siguiente": la extensión abre el chat de ese contacto, escribe el mensaje con SU nombre y toca Enviar. Después
-  hay una pausa (por defecto 45 s) antes de habilitar el siguiente. Es UN mensaje por clic: no queda nada corriendo solo.
-- "Solo preparar": deja el mensaje escrito en el chat y NO lo manda; lo enviás vos y confirmás con "Ya lo envié".
-- Tope por día (por defecto 30), 2 a 4 versiones del texto que se van rotando, {nombre} se reemplaza por el primer nombre.
+CAMPAÑA
+- "Enviar y siguiente": abre el chat, escribe el mensaje con SU nombre y toca Enviar. Un mensaje por clic. Después, una pausa.
+- "Solo preparar": lo deja escrito y NO lo manda; lo enviás vos y confirmás con "Ya lo envié".
+- "Enviar a todos de a poco" (▶ Empezar): manda el mensaje a todos los del grupo, DE A UNO, con una pausa de entre 1 y 2 veces
+  la pausa configurada (mínimo 30 s), hasta el tope diario (30), solo de lunes a viernes de 8 a 20. Chrome tiene que quedar
+  abierto con WhatsApp Web. Se frena sola si no quedan contactos o si fallan 3 envíos seguidos, y se puede Pausar cuando quieras.
+  Al día siguiente hay que apretar Empezar de nuevo si se había quedado sin cupo (o seguirá sola si Chrome sigue abierto).
+- Tope por día (por defecto 30), 2 a 4 versiones del texto que se van rotando, {nombre} = primer nombre.
 - Quedan afuera: los marcados "No escribirle más", los que no tienen teléfono y los que recibieron algo hace menos de 3 días.
-- Si es fuera de lunes a viernes de 8 a 20, te pregunta antes de mandar.
-- ATENCIÓN: "Enviar y siguiente" manda DE VERDAD. Para probar usá solo contactos tuyos.
+- ATENCIÓN: "Enviar y siguiente" y "Enviar a todos de a poco" mandan DE VERDAD y son automatización no oficial: WhatsApp puede
+  bloquear el número, sobre todo con un solo texto repetido a mucha gente. Usá 2 o 3 versiones, el tope bajo y solo gente que ya
+  habló con vos. Para probar usá solo contactos tuyos.
 
 INSTALAR (una sola vez)
 1. Descomprimir el .zip (clic derecho → Extraer todo): queda UNA carpeta que adentro tiene manifest.json. Esa es la que se elige en el paso 4.
@@ -28,7 +36,7 @@ INSTALAR (una sola vez)
    (Los mensajes que tenías en "Programados" de la versión anterior no se pasan: son de otra instalación.)
 4. "Cargar descomprimida" → elegir la carpeta que tiene manifest.json (si Chrome dice "falta el manifiesto", es que elegiste una carpeta de más afuera).
 5. Fijar el ícono (el rompecabezas de arriba → chinche).
-6. Abrir web.whatsapp.com, recargarla (F5): aparece la barra "Asesor" arriba de la caja de mensaje. Tocá el ícono: se abre el panel.
+6. Abrir web.whatsapp.com, recargarla (F5): aparece la pastilla arriba, junto al nombre del chat. Tocá el ícono: se abre el panel.
 
 PROBAR SIN RIESGO
 1. En WhatsApp abrí tu chat contigo mismo ("Tú" / "Mensaje a mí mismo"). Ahí tocá 💾 Guardar: te pide el teléfono (el tuyo).
@@ -49,5 +57,5 @@ DATOS
 SI ALGO DEJA DE ANDAR
 WhatsApp cambia su página cada tanto. Los lugares a revisar:
 - whatsapp.js (arriba de todo): CAJAS y BOTON_ENVIAR (la caja de mensaje y el botón Enviar).
-- barra.js: el nombre del chat (#main header span[dir="auto"]) y el pie (#main footer) para ubicar la barra.
+- barra.js: el nombre del chat (#main header span[dir="auto"]) y el encabezado (#main header) para ubicar la pastilla.
 Después de cambiar un archivo: chrome://extensions → la flechita de recargar de la extensión, y F5 en WhatsApp Web.
