@@ -92,11 +92,14 @@ Nunca commitear secretos.
   lead (20-oct-2026); en "Automático, solo datos", con respuesta a una difusión en los últimos 3 días, suma
   `INSTRUCCIONES_CAMPANIA`: pide edades y particular/recibo y pasa a humano para que cotice el asesor. En los dos modos,
   los chats que ya atiende el asesor (modo humano) no los toca la IA.
-- CAMPAÑA KOMMO DE GABY — EN ESPERA, NO LANZAR HASTA QUE DARÍO DIGA "ahí la lanzamos" (pedido del 19-oct-2026):
-  311 contactos importados de su Kommo ("Embudo de ventas 2", 5 bandejas) en la columna "Kommo (importados)" de Gaby;
-  plantillas `recontacto_kommo_*_gaby*` (migración 0059, conexión GABY) mandadas a Meta. Falta SOLO crear las difusiones
-  cuando él avise, preguntándole día y hora de arranque: `scripts/campania-kommo.mjs --cuenta=gaby --desde=AAAA-MM-DDTHH:MM`
-  (primero sin `--aplicar`). Se corre en su compu (C:\Users\USUARIO\Desktop\crm-asesor, tiene el .env.local).
+- CAMPAÑA KOMMO DE GABY — LANZADA EL 15-DIC-2026 (Darío: "quiero empezar hoy mismo pero fraccionado… gradual para evitar baneos"):
+  difusión "Kommo · contestaron alguna vez" de la cuenta de Gaby (plantilla `recontacto_kommo_contesto_gaby_img`, aprobada), 123
+  contactos de su Kommo (los que siguen en la base: "Kommo (importados)" y las columnas de 60 días ya cumplidas; sin ganados,
+  perdidos, auditoría ni los que están en el embudo), `por_tanda` 3, 20 el primer día y 30 por día. Creada a mano en la base con el
+  mismo criterio que `scripts/campania-kommo.mjs`, pero cargando solo los que no se iban a omitir (si no, las tandas se gastaban en
+  omitidos). Falta el grupo "nunca contestaron" (~199): decidir mirando la calidad del número y las respuestas del primero
+  (en octubre respondió 28% el de "contestaron" y 5% el de "nunca").
+- HORARIO DE CAMPAÑAS (15-dic-2026): lunes a viernes de 9 a 18 (`CAMPANIAS` en `lib/bases.js`; antes 10 a 17 desde el 19-oct).
 - CHATS COMO WHATSAPP (20-oct-2026, migración 0060): borrador por chat en el navegador (`lib/borradores.js`); formato
   *negrita* _cursiva_ ~tachado~ `código`, citas y links en las burbujas (`componentes/TextoWhatsApp.js`); vista previa de
   links (`/api/vista-link`); atajos de teclado (`bandeja/Atajos.js`, Ctrl+/); reacciones nuevas animadas; Cámara en
