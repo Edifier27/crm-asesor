@@ -258,6 +258,12 @@ Nunca commitear secretos.
   está leyendo no se vuelve a pedir). Revierte lo del 17-nov (solo el titular). Y `motivoTerceraPersona` (lib/ia/reglas-mensaje.js)
   bloquea "el DNI/mail/datos de <nombre del cliente>" en `enviar_mensaje`: al cliente se le habla de vos y a los demás por
   parentesco ("tu pareja"). Pruebas: `probar-datos-alta`, `probar-reglas-ia`.
+- "PARA HOY" CON LOS VENCIDOS (Darío, 17-dic-2026: "puede ser que tenga chats vencidos y no aparezcan"): dos huecos. (1) Solo
+  entraban los seguimientos con responsable asesor; uno de la IA que se pasó de largo (IA apagada, chat bloqueado, auditoría
+  médica, cron frenado) quedaba invisible. Ahora `esParaHoy` (lib/mi-dia.js, compartido por Mi día y el filtro "Para hoy" de Mis
+  chats) suma lo vencido hace más de 24 h de cualquier responsable (`estancado`, "Se venció y no salió"); lo de la IA recién
+  vencido no, lo retoma ella. (2) La lista trae solo los 300 chats más recientes: Mi día pide además, aparte, todo lo que tenga
+  seguimiento hasta hoy (hasta 500) y lo suma. El filtro de Mis chats sigue limitado a lo que ya carga la lista.
 - Pendiente: transcripción de audios entrantes (proveedor a definir), seguimientos dentro de las 24 h.
 - Registro público desactivado: los usuarios se crean desde Supabase > Authentication.
 - `robots` bloquea indexación.

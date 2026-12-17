@@ -10,13 +10,13 @@ import Deslizable from '../componentes/Deslizable';
 import GestorEtiquetas from './GestorEtiquetas';
 import { ETAPAS_SOLO_EN_TODOS, PREFIJO_NO_SUPO, traerLista } from '@/lib/consultas';
 import { MAX_FILAS_SUELTAS, anotarCambio, mezclarFilas, pendientesVacios } from '@/lib/en-vivo';
-import { TEMPERATURAS, colorAvatar, colorEtiqueta, cuandoSeguimiento, fechaCorta, iniciales, nombreVisible, tiempoDeEspera } from '@/lib/formato';
+import { TEMPERATURAS, colorAvatar, colorEtiqueta, fechaCorta, iniciales, nombreVisible, tiempoDeEspera } from '@/lib/formato';
 import { abrirHaciaArriba } from '../componentes/haciaArriba';
 import { useAhora } from '../componentes/Reloj';
 import { recordarChat } from '@/lib/chat-abriendo';
 import { alCambiarBorradores, todosLosBorradores } from '@/lib/borradores';
 import { guardarListaEnMemoria } from '@/lib/chat-memoria';
-import { esErroneo, motivoErroneo } from '@/lib/mi-dia';
+import { esErroneo, esParaHoy, motivoErroneo } from '@/lib/mi-dia';
 
 // En el celular la lista se dibuja de a tandas (Darío, 21-oct-2026: "que cargue más rápido"): los primeros 60 chats y
 // el resto a medida que bajás. Los datos de los 300 ya están (contadores y filtros iguales); solo se dibuja menos.
@@ -26,7 +26,6 @@ const TANDA_LISTA = 60;
 const SIN_TEXTO = { audio: 'Audio de voz', imagen: 'Imagen', video: 'Video', documento: 'Documento', ubicacion: 'Ubicación', plantilla: 'Plantilla', otro: 'Mensaje' };
 const resumenUltimo = (t) => (t ? SIN_TEXTO[t.match(/^\[(\w+)\]$/)?.[1]] ?? t : 'Sin mensajes');
 
-const pasoMio = (c, ahora) => (c.seguimiento_responsable === 'asesor' ? cuandoSeguimiento(c.seguimiento_at, ahora) : null);
 // Orden: el cliente que escribió último va arriba (Darío, 16-oct-2026). Lo que mandamos nosotros (respuestas, plantillas,
 // seguimientos de la IA) no mueve el chat: si no, tapaba a los que acababan de escribir. Si nunca escribió, cuenta cuando entró.
 const cuando = (c) => c.orden_bandeja ?? c.ultimo_mensaje_at;
@@ -322,7 +321,7 @@ export default function ListaChats({ inicial, iaInicial }) {
     erroneo: conversaciones.filter((c) => esErroneo(c) && !c.chat_archivado_at).length,
     importante: enBandeja.filter((c) => c.importante_at).length,
     respondidos: enBandeja.filter((c) => !c.espera_desde).length,
-    hoy: enBandeja.filter((c) => pasoMio(c, ahora)?.hoy).length,
+    hoy: enBandeja.filter((c) => esParaHoy(c, ahora)).length,
     ia: enBandeja.filter((c) => c.modo === 'ia' && !c.chat_archivado_at).length,
     yo: enBandeja.filter((c) => c.modo === 'humano' && !c.chat_archivado_at).length
   }), [enBandeja, conversaciones, ahora]);
@@ -343,7 +342,7 @@ export default function ListaChats({ inicial, iaInicial }) {
       if (filtro === 'sin_responder' && !c.espera_desde) return false;
       if (filtro === 'respondidos' && c.espera_desde) return false;
       if (filtro === 'importante' && !c.importante_at) return false;
-      if (filtro === 'hoy' && !pasoMio(c, ahora)?.hoy) return false;
+      if (filtro === 'hoy' && !esParaHoy(c, ahora)) return false;
       if (filtro === 'ia' && c.modo !== 'ia') return false;
       if (filtro === 'yo' && c.modo !== 'humano') return false;
       if (filtro.startsWith('et:') && !etiquetasDe(c).some((e) => `et:${e.id}` === filtro)) return false;
