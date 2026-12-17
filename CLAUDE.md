@@ -100,6 +100,16 @@ Nunca commitear secretos.
   omitidos). Falta el grupo "nunca contestaron" (~199): decidir mirando la calidad del número y las respuestas del primero
   (en octubre respondió 28% el de "contestaron" y 5% el de "nunca").
 - HORARIO DE CAMPAÑAS (15-dic-2026): lunes a viernes de 9 a 18 (`CAMPANIAS` en `lib/bases.js`; antes 10 a 17 desde el 19-oct).
+- CAMPAÑAS "BASE COTIZADOS" — ARMADAS Y EN ESPERA, NO LANZAR HASTA QUE DARÍO DIGA "lanzalas" (17-dic-2026): para cada cuenta (Darío
+  y Gaby) 4 difusiones llamadas "Base cotizados · …" con los que contestaron alguna vez y recibieron cotización (los que cumplen
+  las reglas del motor, sin campaña en 30 días ni pendiente en otra difusión): "SMG02 a S1" (oferta del S1), "SMG20 a S2" (SMG20
+  del interior, oferta del S2), "Promo 15%" (resto con plan cotizado, plantilla de la promo con imagen) y "Sin dato de plan"
+  (plantilla genérica de vigencia a principio de mes). Plantillas ya aprobadas, una por cuenta de Meta (las de Gaby son las suyas).
+  Todas con `desde` = 2027-12-31 (placeholder: el motor no manda nada). Para lanzar: cambiar `desde` de las 4 de la cuenta a la
+  fecha elegida (por_tanda 3; topes por día ya cargados: 30 por día en total, 20 el primer día). En Gaby, ojo con la difusión
+  "Kommo · contestaron alguna vez" que corre en paralelo (suma el tope diario). Antes de lanzar, volver a revisar quién sigue
+  elegible (ventas nuevas, bajas, ia_bloqueada) y evitar feriados (24-25 dic, 31 dic-1 ene). El resultado del segmento "contestó y
+  cotizado" en octubre fue 28% de respuesta; los que nunca contestaron, 5% (no vale la pena gastar plantilla en masa en ellos).
 - CHATS COMO WHATSAPP (20-oct-2026, migración 0060): borrador por chat en el navegador (`lib/borradores.js`); formato
   *negrita* _cursiva_ ~tachado~ `código`, citas y links en las burbujas (`componentes/TextoWhatsApp.js`); vista previa de
   links (`/api/vista-link`); atajos de teclado (`bandeja/Atajos.js`, Ctrl+/); reacciones nuevas animadas; Cámara en
