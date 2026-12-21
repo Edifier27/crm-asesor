@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { cambiarAcceso, conectarNumero, guardarSaldo, invitar, reenviarInvitacion } from './acciones';
 import { CONSOLA_SERVICIO, NOMBRE_SERVICIO, SALDO_BAJO_USD } from '@/lib/costos';
 
-import { LIMITES_FREE, estadoUso, mb } from '@/lib/uso';
+import { LIMITES_PLAN, estadoUso, mb } from '@/lib/uso';
 
 const usd = (n) => `US$ ${Number(n ?? 0).toFixed(2)}`;
 
@@ -136,13 +136,13 @@ export default function Equipo({ miembros: iniciales, yo, uso, saldos: saldosIni
       </section>
 
       <section className="tarjeta" id="uso">
-        <h2>Espacio en Supabase (plan gratis)</h2>
+        <h2>Espacio en Supabase (plan Pro)</h2>
         <p className="selector-detalle">
-          {estado.nivel === 'urgente' ? 'Está casi lleno: pasá a Pro (USD 25 por mes) en supabase.com → Billing para no perder datos.'
-            : estado.nivel === 'atencion' ? 'Pasó el 70%: es momento de pasar a Pro (USD 25 por mes) en supabase.com → Billing.'
+          {estado.nivel === 'urgente' ? 'Está casi lleno: ampliá el espacio en supabase.com → Billing para no perder datos.'
+            : estado.nivel === 'atencion' ? 'Pasó el 70%: es momento de ampliar el espacio en supabase.com → Billing.'
               : 'Todo bien. Te avisamos arriba en el CRM cuando pase el 70%.'}
         </p>
-        {[['Base de datos (chats, contactos)', uso?.base_bytes, LIMITES_FREE.base, estado.pctBase], ['Archivos (audios, PDF, documentos)', uso?.archivos_bytes, LIMITES_FREE.archivos, estado.pctArchivos]].map(([rotulo, usado, limite, pct]) => (
+        {[['Base de datos (chats, contactos)', uso?.base_bytes, LIMITES_PLAN.base, estado.pctBase], ['Archivos (audios, PDF, documentos)', uso?.archivos_bytes, LIMITES_PLAN.archivos, estado.pctArchivos]].map(([rotulo, usado, limite, pct]) => (
           <div key={rotulo} className="uso-fila">
             <span>{rotulo}</span>
             <span className="uso-barra"><span className={pct >= 90 ? 'urgente' : pct >= 70 ? 'atencion' : ''} style={{ width: `${Math.min(100, Math.max(2, pct))}%` }} /></span>
