@@ -52,7 +52,7 @@ export default async function PanelLayout({ children }) {
   // Animación de entrada solo al abrir el CRM (no al recargar ni al cambiar de sección): ver componentes/Intro.js
   const conIntro = !galletas.get('intro');
   const inicial = (perfil?.nombre ?? user.email ?? '?').slice(0, 2).toUpperCase();
-  // Aviso para pasar Supabase a Pro (solo lo ve el administrador)
+  // Aviso de espacio de Supabase (solo lo ve el administrador)
   const uso = perfil?.rol === 'admin' ? usoTodos : null;
   const alerta = estadoUso(uso);
   // Crédito de IA casi agotado (solo lo ve el administrador)
@@ -68,7 +68,7 @@ export default async function PanelLayout({ children }) {
       <Intro mostrar={conIntro} nombre={(perfil?.nombre ?? '').trim().split(/\s+/)[0] || null} />
       {alerta.nivel !== 'ok' && (
         <Link href="/equipo#uso" className={`aviso-uso ${alerta.nivel}`}>
-          {alerta.nivel === 'urgente' ? '⚠ Supabase está casi lleno' : '⚠ Supabase al'} {alerta.max}%{alerta.nivel === 'urgente' ? ': pasá a Pro ya para no perder datos' : ': es momento de pasar a Pro'}
+          {alerta.nivel === 'urgente' ? '⚠ Supabase está casi lleno' : '⚠ Supabase al'} {alerta.max}%{alerta.nivel === 'urgente' ? ': ampliá el espacio ya para no perder datos' : ': es momento de ampliar el espacio'}
         </Link>
       )}
       {sinCredito.length > 0 && (
