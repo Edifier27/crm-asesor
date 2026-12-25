@@ -9,7 +9,7 @@ const SIN_TEXTO = { audio: '🎤 Nota de voz', imagen: '📷 Foto', video: '🎥
 const resumen = (t) => (t ? SIN_TEXTO[t.match(/^\[(\w+)\]$/)?.[1]] ?? t : '');
 const MAX_POR_SECCION = 8;
 
-function Fila({ href, contacto, nombre, sub, subAlerta = false, derecha, derechaAlerta = false }) {
+function Fila({ href, contacto, nombre, sub, subAlerta = false, derecha, derechaAlerta = false, derechaListo = false }) {
   return (
     <li>
       <Link href={href} className="midia-fila">
@@ -18,7 +18,7 @@ function Fila({ href, contacto, nombre, sub, subAlerta = false, derecha, derecha
           <strong>{contacto ? nombreVisible(contacto) : nombre}</strong>
           {sub ? <span className={subAlerta ? 'midia-alerta' : undefined}>{sub}</span> : null}
         </span>
-        {derecha ? <span className={`midia-chip${derechaAlerta ? ' alerta' : ''}`}>{derecha}</span> : null}
+        {derecha ? <span className={`midia-chip${derechaAlerta ? ' alerta' : ''}${derechaListo ? ' listo' : ''}`}>{derecha}</span> : null}
       </Link>
     </li>
   );
@@ -77,11 +77,12 @@ export default function MiDia({ datos, ahora }) {
         ))}
       </Seccion>
 
-      <Seccion titulo="Falta de cobro" cantidad={cobros.length} ayuda="Ventas que todavía no impactaron: los que llevan 2 días o más van marcados.">
-        {cobros.slice(0, MAX_POR_SECCION).map(({ v, dias, urgente, vigencia, chat }) => (
+      <Seccion titulo="Falta de cobro" cantidad={cobros.length} ayuda="Ventas que todavía no impactaron. Arriba, las que ya tienen el link de pago listo para mandar; los que llevan 2 días o más van marcados. Salen solas de acá cuando Swiss informa el alta impactada.">
+        {cobros.slice(0, MAX_POR_SECCION).map(({ v, dias, urgente, vigencia, chat, linkListo, linkEnviado }) => (
           <Fila key={v.id} href={chat ? `/bandeja/${chat}` : '/ventas/planilla'} nombre={v.nombre || 'Sin nombre'}
             sub={`${v.plan || 'Plan sin cargar'} · hace ${dias === 0 ? 'menos de 1 día' : `${dias} d`}${vigencia ? ` · ${vigencia}` : ''}`}
-            derecha={urgente ? 'Reclamar' : null} derechaAlerta={urgente} />
+            derecha={linkListo ? '🔗 Link listo para enviar' : urgente ? 'Reclamar' : linkEnviado ? 'Link enviado' : null}
+            derechaAlerta={!linkListo && urgente} derechaListo={linkListo} />
         ))}
       </Seccion>
     </main>
