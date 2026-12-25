@@ -639,6 +639,7 @@
 .midia-textos .midia-alerta { color: #9B1C1C; font-weight: 600; }
 .midia-chip { flex: 0 0 auto; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--gris-chip); color: #33403D; }
 .midia-chip.alerta { background: #FDE8E8; color: #9B1C1C; }
+.midia-chip.listo { background: #DCF5E7; color: #146C43; }
 .midia-mas { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--acento); font-weight: 600; text-decoration: none; }
 @media (max-width: 560px) {
   .midia-cifras { grid-template-columns: repeat(2, 1fr); }
@@ -647,5 +648,6 @@
 :root[data-modo="oscuro"] .app .midia-fila:hover { background: #262B2B; }
 :root[data-modo="oscuro"] .app :is(.midia-cuenta, .midia-chip) { background: #2E3131; color: #E9EDEF; }
 :root[data-modo="oscuro"] .app :is(.midia-chip.alerta, .midia-seccion.alerta .midia-cuenta) { background: #3A1F1F; color: #F4A6A6; }
+:root[data-modo="oscuro"] .app .midia-chip.listo { background: #16352A; color: #8FD9B1; }
 :root[data-modo="oscuro"] .app :is(.midia-seccion.alerta h2, .midia-textos .midia-alerta) { color: #F4A6A6; }
 .midia .boton-secundario { display: inline-flex; align-items: center; text-decoration: none; }

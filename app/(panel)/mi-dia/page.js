@@ -15,7 +15,7 @@ export default async function PaginaMiDia() {
   const [{ data: lista }, { data: ventas }] = await Promise.all([
     traerLista(supabase),
     // Sin la planilla de ventas (migración 0075) o con un error, Mi día sigue andando con el resto
-    supabase.from('ventas').select('id, nombre, plan, estado, fecha_venta, vigencia, contacto_id, carga_bu').gte('fecha_venta', desde).order('fecha_venta').limit(1000)
+    supabase.from('ventas').select('id, nombre, plan, estado, fecha_venta, vigencia, contacto_id, carga_bu, link_pago, link_pago_enviado_at').gte('fecha_venta', desde).order('fecha_venta').limit(1000)
   ]);
   const ahora = Date.now();
   return <MiDia datos={armarMiDia({ lista: lista ?? [], ventas: ventas ?? [], ahora })} ahora={ahora} />;
