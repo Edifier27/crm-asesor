@@ -38,9 +38,11 @@ const reciente = (c) => new Date(cuando(c) ?? 0).getTime();
 // Vuelven solos cuando toca mandar el link de pago (pasan a modo humano) o si el cliente escribe.
 const CERRADAS = ['Falta de cobro', 'Ganado', 'Perdido'];
 // Perdido sale de todas las bandejas, aunque el cliente haya escrito último (Darío, 20-oct-2026): queda en el Embudo.
-// Ganados y perdidos sí se ven en "Todos" y al buscar (Darío, 21-oct-2026), con su etapa; en los demás filtros, no.
-const soloEnTodos = (c) => ETAPAS_SOLO_EN_TODOS.includes(c.contacto?.etapa?.nombre);
 const fueraDeBandeja = (c) => c.modo === 'pausada' || c.contacto?.etapa?.nombre === 'Perdido' || (!c.importante_at && c.modo === 'ia' && CERRADAS.includes(c.contacto?.etapa?.nombre));
+// Ganados y perdidos sí se ven en "Todos" y al buscar (Darío, 21-oct-2026), con su etapa; en los demás filtros, no.
+// Falta de cobro, mientras la IA lo lleva y el chat está fuera de Mis chats, también: antes no aparecía en ningún filtro
+// y Gaby no encontraba al cliente al que recién le había mandado el link de afiliación (Darío, 21-dic-2026).
+const soloEnTodos = (c) => ETAPAS_SOLO_EN_TODOS.includes(c.contacto?.etapa?.nombre) || (c.contacto?.etapa?.nombre === 'Falta de cobro' && fueraDeBandeja(c));
 
 const etiquetasDe = (c) => (c.contacto?.etiquetas ?? []).map((e) => e.etiqueta).filter(Boolean);
 
@@ -484,7 +486,7 @@ export default function ListaChats({ inicial, iaInicial }) {
                   {etiquetasDe(c).map((e) => <span key={e.id} className="etiqueta" style={colorEtiqueta(e.color)}>{e.nombre}</span>)}
                   {c.modo === 'ia' && <span className="etiqueta etiqueta-ia">IA</span>}
                   {c.importante_at && <span className="etiqueta etiqueta-importante">⭐ Importante</span>}
-                  {soloEnTodos(c) && <span className={`etiqueta etiqueta-${c.contacto.etapa.nombre === 'Ganado' ? 'ganado' : 'perdido'}`}>{c.contacto.etapa.nombre}</span>}
+                  {soloEnTodos(c) && <span className={`etiqueta etiqueta-${{ Ganado: 'ganado', Perdido: 'perdido' }[c.contacto.etapa.nombre] ?? 'cobro'}`}>{c.contacto.etapa.nombre}</span>}
                         </span>
               </span>
             </Link>
